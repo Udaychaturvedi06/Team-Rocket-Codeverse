@@ -112,7 +112,7 @@ export default function CropAdvisorPage() {
       <RallyWordmarkFooter
         word="agritwin"
         crop="Wheat"
-        contactLines={["Pre-Harvest CropAdvisor", "Team Rocket · Codeverse"]}
+        contactLines={["Pan-India Mandi Intelligence", "Team Rocket · Codeverse"]}
       />
     </div>
   );

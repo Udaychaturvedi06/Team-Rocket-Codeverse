@@ -627,21 +627,12 @@ function drawProduce(
 /** Draws a subtle harvest ground line and a wooden sabzi mandi crate on the right edge. */
 function drawMandiFloor(
   ctx: CanvasRenderingContext2D,
-  minX: number,
+  _minX: number,
   maxX: number,
-  ink: string
+  _ink: string
 ) {
   const floorY = 26
   ctx.save()
-  ctx.strokeStyle = ink
-  ctx.globalAlpha = 0.2
-  ctx.lineWidth = 3
-  ctx.setLineDash([12, 12])
-  ctx.beginPath()
-  ctx.moveTo(minX - 60, floorY)
-  ctx.lineTo(maxX + 130, floorY)
-  ctx.stroke()
-  ctx.setLineDash([])
 
   // Small wooden mandi crate on the right
   const cx = maxX + 42
@@ -679,21 +670,22 @@ function drawMandiFloor(
 // #endregion
 
 const DEFAULT_LINKS: RallyLink[] = [
-  { label: "Spoilage Engine", href: "#engine" },
-  { label: "Live Simulator", href: "#simulator" },
-  { label: "Route Map", href: "#map" },
-  { label: "Transport Pool", href: "#pooling" },
+  { label: "About", href: "/#about" },
+  { label: "Live Simulator", href: "/#simulator" },
+  { label: "Route Map", href: "/#map" },
+  { label: "Transport Pool", href: "/#pooling" },
+  { label: "CropAdvisor", href: "/crop-advisor" },
 ]
 
 const DEFAULT_LEGAL: RallyLink[] = [
-  { label: "Agmarknet (data.gov.in)", href: "#simulator" },
-  { label: "Open-Meteo / IMD", href: "#simulator" },
-  { label: "OSRM + NABCONS 2022", href: "#simulator" },
+  { label: "Agmarknet (data.gov.in)", href: "https://data.gov.in" },
+  { label: "Open-Meteo / IMD", href: "https://open-meteo.com" },
+  { label: "OSRM + NABCONS 2022", href: "https://project-osrm.org" },
 ]
 
 const DEFAULT_SOCIALS: RallyLink[] = [
   { label: "GitHub", href: "https://github.com/Udaychaturvedi06/Team-Rocket-Codeverse" },
-  { label: "Madhya Pradesh", href: "#map" },
+  { label: "Pan-India", href: "/#simulator" },
 ]
 
 const CSS =
@@ -743,14 +735,14 @@ function writeBest(v: number) {
 
 export default function RallyWordmarkFooter({
   word = "agritwin",
-  headline = "Spoilage-aware mandi intelligence.",
-  subline = "Daily mandi alerts & Q10 heatwave warnings for MP farmers.",
+  headline = "Contact us · Mandi alerts.",
+  subline = "Daily mandi alerts & Q10 heatwave warnings for Indian farmers.",
   email = "team@agritwin.in",
-  contactLines = ["Bhopal · Sehore · Raisen", "Team Rocket · Codeverse"],
+  contactLines = ["Pan-India Mandi Intelligence", "Team Rocket · Codeverse"],
   links = DEFAULT_LINKS,
   legalLinks = DEFAULT_LEGAL,
   socials = DEFAULT_SOCIALS,
-  copyright = ["© 2026 AgriTwin", "Decision-support projections"],
+  copyright = ["© 2026 AgriTwin", "Team Rocket"],
   hint,
   crop = "Tomato",
   ballColor = "#e2321b",
@@ -966,7 +958,7 @@ export default function RallyWordmarkFooter({
               name="email"
               required
               aria-label="Email address"
-              placeholder={sent ? "Subscribed to mandi alerts" : "Your email for mandi alerts"}
+              placeholder={sent ? "Subscribed!" : "Your email for mandi alerts"}
             />
             <ChromaticButton
               type="submit"
@@ -995,6 +987,11 @@ export default function RallyWordmarkFooter({
               </svg>
             </ChromaticButton>
           </form>
+          {sent && (
+            <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+              Subscribed! We&apos;ll send daily mandi alerts to your inbox.
+            </span>
+          )}
         </div>
         <div className="rwf-col rwf-contact">
           <a className="rwf-a" href={"mailto:" + email}>
@@ -1008,20 +1005,41 @@ export default function RallyWordmarkFooter({
         </div>
         <nav className="rwf-col" aria-label="Footer">
           {links.map((l) => (
-            <a key={l.label} className="rwf-a" href={l.href}>
+            <a
+              key={l.label}
+              className="rwf-a"
+              href={l.href}
+              {...(l.href.startsWith("http")
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
+            >
               {l.label}
             </a>
           ))}
           {legalLinks.length > 0 && <span className="rwf-gap" aria-hidden="true" />}
           {legalLinks.map((l) => (
-            <a key={l.label} className="rwf-a rwf-m" href={l.href}>
+            <a
+              key={l.label}
+              className="rwf-a rwf-m"
+              href={l.href}
+              {...(l.href.startsWith("http")
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
+            >
               {l.label}
             </a>
           ))}
         </nav>
         <div className="rwf-col">
           {socials.map((l) => (
-            <a key={l.label} className="rwf-a" href={l.href}>
+            <a
+              key={l.label}
+              className="rwf-a"
+              href={l.href}
+              {...(l.href.startsWith("http")
+                ? { target: "_blank", rel: "noopener noreferrer" }
+                : {})}
+            >
               {l.label}
             </a>
           ))}

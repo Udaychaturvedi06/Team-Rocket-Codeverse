@@ -103,6 +103,22 @@ export default function HomePage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  useEffect(() => {
+    const syncHash = () => {
+      const hash = window.location.hash;
+      if (hash === "#map") {
+        setActiveTab("map");
+        document.getElementById("simulator")?.scrollIntoView({ behavior: "smooth" });
+      } else if (hash === "#pooling") {
+        setActiveTab("pooling");
+        document.getElementById("simulator")?.scrollIntoView({ behavior: "smooth" });
+      }
+    };
+    syncHash();
+    window.addEventListener("hashchange", syncHash);
+    return () => window.removeEventListener("hashchange", syncHash);
+  }, []);
+
   const handleTempOffsetChange = (tempOffsetC: number) => {
     const next = { ...request, tempOffsetC };
     setRequest(next);
@@ -611,14 +627,7 @@ export default function HomePage() {
       <RallyWordmarkFooter
         word="agritwin"
         crop={request.crop}
-        contactLines={
-          data
-            ? [
-                `Prices: ${data.meta.priceSource} (${data.meta.priceDate})`,
-                `Weather: ${data.meta.weatherSource}`,
-              ]
-            : ["Pan-India APMC Network", "Team Rocket · Codeverse"]
-        }
+        contactLines={["Pan-India Mandi Intelligence", "Team Rocket · Codeverse"]}
       />
     </div>
   );
