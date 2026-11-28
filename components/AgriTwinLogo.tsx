@@ -75,7 +75,7 @@ export function AgriTwinLogo({ loading = false }: AgriTwinLogoProps) {
         <g
           fontFamily='"Source Serif 4", Georgia, "Times New Roman", serif'
           fontSize="49"
-          fontWeight="800"
+          fontWeight="600"
           className="fill-[#1b4328] transition-colors dark:fill-[#34d399]"
         >
           {LETTERS.map((ch, idx) => {

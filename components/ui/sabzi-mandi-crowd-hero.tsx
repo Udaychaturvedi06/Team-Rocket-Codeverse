@@ -96,11 +96,11 @@ const CSS = `
 .rch,.rch *{box-sizing:border-box}
 .rch{position:relative;width:100%;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(600px,calc(100svh - 64px),840px);overflow:hidden;background:var(--base);color:var(--ink);font-family:var(--font-sans),Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .rch .bg{position:absolute;inset:0;overflow:hidden;background:var(--base)}
-.rch .bg i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.22;will-change:transform}
-.rch .b1{left:-14%;top:46%;width:58%;height:84%;background:var(--c1);animation:rch-d1 24s ease-in-out infinite alternate}
-.rch .b2{left:24%;top:56%;width:54%;height:76%;background:var(--c2);animation:rch-d2 28s ease-in-out infinite alternate}
-.rch .b3{right:-16%;top:40%;width:56%;height:88%;background:var(--c3);animation:rch-d3 26s ease-in-out infinite alternate}
-.rch .b4{left:52%;top:50%;width:26%;height:36%;background:var(--c4);animation:rch-d2 20s ease-in-out infinite alternate-reverse}
+.rch .bg i{position:absolute;border-radius:50%;opacity:.26;will-change:transform}
+.rch .b1{left:-14%;top:46%;width:58%;height:84%;background:radial-gradient(closest-side,var(--c1),transparent 72%);animation:rch-d1 24s ease-in-out infinite alternate}
+.rch .b2{left:24%;top:56%;width:54%;height:76%;background:radial-gradient(closest-side,var(--c2),transparent 72%);animation:rch-d2 28s ease-in-out infinite alternate}
+.rch .b3{right:-16%;top:40%;width:56%;height:88%;background:radial-gradient(closest-side,var(--c3),transparent 72%);animation:rch-d3 26s ease-in-out infinite alternate}
+.rch .b4{left:52%;top:50%;width:26%;height:36%;background:radial-gradient(closest-side,var(--c4),transparent 72%);animation:rch-d2 20s ease-in-out infinite alternate-reverse}
 .rch .dome{position:absolute;left:-28%;right:-28%;top:-54%;height:112%;border-radius:50%;background:radial-gradient(closest-side,var(--dome) 64%,transparent 100%)}
 .rch .grain{position:absolute;inset:0;width:100%;height:100%;opacity:.05}
 @keyframes rch-d1{to{transform:translate(9%,-7%) scale(1.08)}}
@@ -218,7 +218,7 @@ export function SabziMandiCrowdHero({
 
     const fx = $(".fx") as HTMLCanvasElement;
     const g = fx.getContext("2d")!;
-    const dpr = Math.min(devicePixelRatio || 1, 2);
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
     const btile = $(".btile");
     const crowd = $(".crowd");
     let W = root.clientWidth;
@@ -260,10 +260,9 @@ export function SabziMandiCrowdHero({
 
     crowd.innerHTML = "";
     const fade = (p: any) =>
-      `blur(${Math.max(0, (74 - p.t) * 0.04).toFixed(2)}px) contrast(${(
-        0.42 +
-        0.3 * p.depth
-      ).toFixed(2)}) brightness(${(1 / (0.72 + 0.14 * p.depth)).toFixed(2)})`;
+      `contrast(${(0.48 + 0.34 * p.depth).toFixed(2)}) brightness(${(
+        1 / (0.76 + 0.14 * p.depth)
+      ).toFixed(2)})`;
 
     function place(p: any, anywhere: boolean) {
       p.t = 34 + rnd() * 52;
@@ -289,7 +288,8 @@ export function SabziMandiCrowdHero({
       p.img.style.transform = `scaleX(${p.dir})`;
     }
 
-    for (let i = 0; i < 40; i++) {
+    const crowdCount = W <= 640 ? 18 : 28;
+    for (let i = 0; i < crowdCount; i++) {
       const el = document.createElement("div");
       el.innerHTML =
         '<div class="pe"><div class="hp"><img alt="" draggable="false" decoding="async"><i class="ok"><svg viewBox="0 0 24 24"><path fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5"/></svg></i></div></div>';
@@ -762,16 +762,32 @@ export function SabziMandiCrowdHero({
       );
       animate(crowd, { opacity: [0, 1] }, { duration: 0.9 });
 
+      let inView = true;
+      const io = new IntersectionObserver((entries) => {
+        inView = entries.some((e) => e.isIntersecting);
+      });
+      io.observe(root);
+
       let last = performance.now();
       let now = 0;
       const loop = (ms: number) => {
+        raf = requestAnimationFrame(loop);
         const dt = Math.min(0.25, Math.max(0, (ms - last) / 1000));
         last = ms;
+        if (!inView || document.hidden) return;
         now += dt;
         tick(now, dt, true);
-        raf = requestAnimationFrame(loop);
       };
-      loop(last);
+      raf = requestAnimationFrame(loop);
+
+      return () => {
+        io.disconnect();
+        cancelAnimationFrame(raf);
+        ro.disconnect();
+        removeEventListener("pointermove", onMove);
+        S.forEach((s) => s.tip.remove());
+        crowd.innerHTML = "";
+      };
     }
 
     return () => {
@@ -792,18 +808,6 @@ export function SabziMandiCrowdHero({
         <i className="b3" />
         <i className="b4" />
         <div className="dome" />
-        <svg className="grain">
-          <filter id="rch-n">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency=".8"
-              numOctaves={2}
-              stitchTiles="stitch"
-            />
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#rch-n)" />
-        </svg>
       </div>
 
       <div className="hero">

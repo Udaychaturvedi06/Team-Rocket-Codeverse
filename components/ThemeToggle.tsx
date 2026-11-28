@@ -399,12 +399,20 @@ export function ThemeToggle() {
       }
     };
 
-    const loop = () => {
-      tNow += 0.016;
-      updatePhysics();
+    const drawFrame = () => {
       drawHole();
       drawStickman();
+    };
+    drawFrame();
+
+    const loop = () => {
       raf = requestAnimationFrame(loop);
+      if (document.hidden) return;
+      const darkNow = stage.classList.contains("nt-dark");
+      if (state === "HIDDEN" && !darkNow) return;
+      tNow += 0.016;
+      updatePhysics();
+      drawFrame();
     };
     raf = requestAnimationFrame(loop);
 

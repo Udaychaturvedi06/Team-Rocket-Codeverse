@@ -74,16 +74,16 @@ export default function CropAdvisorPage() {
       <div className="relative overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
           <div
-            className="absolute -left-24 top-8 h-[460px] w-[560px] rounded-full opacity-55 blur-3xl dark:opacity-35"
-            style={{ background: "radial-gradient(circle, #34d399 0%, #059669 45%, transparent 72%)" }}
+            className="absolute -left-24 top-8 h-[460px] w-[560px] rounded-full opacity-45 dark:opacity-30"
+            style={{ background: "radial-gradient(circle, rgba(52,211,153,0.55) 0%, rgba(5,150,105,0.22) 45%, transparent 70%)" }}
           />
           <div
-            className="absolute -right-20 top-[28%] h-[500px] w-[500px] rounded-full opacity-50 blur-3xl dark:opacity-30"
-            style={{ background: "radial-gradient(circle, #fbbf24 0%, #d97706 48%, transparent 72%)" }}
+            className="absolute -right-20 top-[28%] h-[500px] w-[500px] rounded-full opacity-40 dark:opacity-25"
+            style={{ background: "radial-gradient(circle, rgba(251,191,36,0.55) 0%, rgba(217,119,6,0.2) 48%, transparent 70%)" }}
           />
           <div
-            className="absolute left-[20%] bottom-[-60px] h-[440px] w-[560px] rounded-full opacity-45 blur-3xl dark:opacity-30"
-            style={{ background: "radial-gradient(circle, #38bdf8 0%, #0284c7 45%, transparent 72%)" }}
+            className="absolute left-[20%] bottom-[-60px] h-[440px] w-[560px] rounded-full opacity-40 dark:opacity-25"
+            style={{ background: "radial-gradient(circle, rgba(56,189,248,0.5) 0%, rgba(2,132,199,0.2) 45%, transparent 70%)" }}
           />
         </div>
 
