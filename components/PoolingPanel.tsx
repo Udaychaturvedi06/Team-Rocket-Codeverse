@@ -18,8 +18,6 @@ interface PoolingPanelProps {
   lang?: Lang;
 }
 
-export function PoolingPanel({ pooling }: PoolingPanelProps) {
-  const [showRejected, setShowRejected] = useState(false);
 export function PoolingPanel({ pooling, lang = "en" }: PoolingPanelProps) {
   const t = UI_TEXT[lang];
   const [showRejected, setShowRejected] = useState(true);
