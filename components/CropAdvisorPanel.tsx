@@ -28,7 +28,8 @@ interface CropAdvisorPanelProps {
   lang?: Lang;
 }
 
-const LAND_PRESETS = [0.5, 1, 2, 5];
+const ACRES_PER_HA = 2.47105;
+const LAND_PRESETS = [1, 2, 5, 10];
 const CROP_ID_TO_COMPARE_NAME: Record<string, string> = {
   tomato: "Tomato",
   onion: "Onion",
@@ -41,9 +42,11 @@ const CROP_ID_TO_COMPARE_NAME: Record<string, string> = {
 };
 
 export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
+  const [acres, setAcres] = useState<number>(2);
+  const [submittedAcres, setSubmittedAcres] = useState<number>(2);
   const [request, setRequest] = useState<CropRecommendRequest>({
     season: "Rabi",
-    landAreaHa: 2,
+    landAreaHa: Number((2 / ACRES_PER_HA).toFixed(4)),
     irrigation: "Irrigated",
     avgDistanceKm: 40,
     avgTempC: 28,
@@ -54,31 +57,39 @@ export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const runRecommend = useCallback(async (payload: CropRecommendRequest) => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await fetch("/api/recommend", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json?.error || `Recommend failed (${res.status})`);
+  const runRecommend = useCallback(
+    async (payload: CropRecommendRequest, acresVal: number) => {
+      setLoading(true);
+      setError(null);
+      const apiPayload: CropRecommendRequest = {
+        ...payload,
+        landAreaHa: Number((Math.max(0.1, acresVal) / ACRES_PER_HA).toFixed(4)),
+      };
+      try {
+        const res = await fetch("/api/recommend", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(apiPayload),
+        });
+        const json = await res.json();
+        if (!res.ok) {
+          throw new Error(json?.error || `Recommend failed (${res.status})`);
+        }
+        setSubmittedAcres(acresVal);
+        setData(json as CropRecommendResponse);
+      } catch (err) {
+        setError(
+          err instanceof Error ? err.message : "Failed to load crop recommendations"
+        );
+      } finally {
+        setLoading(false);
       }
-      setData(json as CropRecommendResponse);
-    } catch (err) {
-      setError(
-        err instanceof Error ? err.message : "Failed to load crop recommendations"
-      );
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+    },
+    []
+  );
 
   useEffect(() => {
-    void runRecommend(request);
+    void runRecommend(request, acres);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -90,7 +101,7 @@ export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          void runRecommend(request);
+          void runRecommend(request, acres);
         }}
         className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm sm:p-5"
       >
@@ -104,18 +115,18 @@ export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
             <span className="text-xs text-[var(--muted-foreground)]">
               {isHi ? "ज़मीन:" : "Quick area:"}
             </span>
-            {LAND_PRESETS.map((ha) => (
+            {LAND_PRESETS.map((ac) => (
               <button
-                key={ha}
+                key={ac}
                 type="button"
-                onClick={() => setRequest({ ...request, landAreaHa: ha })}
+                onClick={() => setAcres(ac)}
                 className={`rounded-md px-2 py-0.5 text-xs font-semibold transition ${
-                  request.landAreaHa === ha
+                  acres === ac
                     ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
                     : "bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80"
                 }`}
               >
-                {ha} ha
+                {ac} {ac === 1 ? "acre" : "acres"}
               </button>
             ))}
           </div>
@@ -141,20 +152,16 @@ export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
 
           <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--muted-foreground)]">
             <span className="flex items-center gap-1">
-              <Ruler className="h-3.5 w-3.5" /> {isHi ? "ज़मीन (हेक्टेयर)" : "Land Area (ha)"}
+              <Ruler className="h-3.5 w-3.5" />{" "}
+              {isHi ? "ज़मीन का क्षेत्रफल (एकड़)" : "Land Area (Acres)"}
             </span>
             <input
               type="number"
               min={0.1}
-              max={100}
-              step={0.5}
-              value={request.landAreaHa}
-              onChange={(e) =>
-                setRequest({
-                  ...request,
-                  landAreaHa: Math.max(0.1, Number(e.target.value) || 1),
-                })
-              }
+              max={240}
+              step="any"
+              value={acres}
+              onChange={(e) => setAcres(Math.max(0.1, Number(e.target.value) || 0.1))}
               className="h-10 rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm font-medium text-[var(--foreground)]"
             />
           </label>
@@ -187,7 +194,7 @@ export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
               type="number"
               min={0}
               max={500}
-              step={5}
+              step="any"
               value={request.avgDistanceKm}
               onChange={(e) =>
                 setRequest({
@@ -207,7 +214,7 @@ export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
               type="number"
               min={5}
               max={50}
-              step={1}
+              step="any"
               value={request.avgTempC}
               onChange={(e) =>
                 setRequest({
@@ -228,7 +235,7 @@ export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
               onChange={(e) => {
                 const next = { ...request, exploreAll: e.target.checked };
                 setRequest(next);
-                void runRecommend(next);
+                void runRecommend(next, acres);
               }}
               className="h-4 w-4 accent-[var(--primary)]"
             />
@@ -270,8 +277,8 @@ export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
           <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted-foreground)]">
             <span>
               {isHi
-                ? `${data.meta.totalCandidates} उपयुक्त फसलें रैंक की गईं (${data.meta.landAreaHa} हेक्टेयर के लिए)`
-                : `Ranked ${data.meta.totalCandidates} matching crops for ${data.meta.landAreaHa} ha · Sorted by AVG Net Profit/ha`}
+                ? `${data.meta.totalCandidates} उपयुक्त फसलें रैंक की गईं (${submittedAcres} एकड़ के लिए)`
+                : `Ranked ${data.meta.totalCandidates} matching crops for ${submittedAcres} ${submittedAcres === 1 ? "acre" : "acres"} · Sorted by AVG Net Profit/ha`}
             </span>
           </div>
 
@@ -336,7 +343,9 @@ export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
 
                     <div className="text-right">
                       <p className="text-[11px] font-medium text-[var(--muted-foreground)]">
-                        {isHi ? "अनुमानित कुल लाभ" : `Est. Farm Profit (${data.meta.landAreaHa} ha)`}
+                        {isHi
+                          ? `अनुमानित कुल लाभ (${submittedAcres} एकड़)`
+                          : `Est. Farm Profit (${submittedAcres} ${submittedAcres === 1 ? "acre" : "acres"})`}
                       </p>
                       <p
                         className={`font-mono-tabular text-xl font-extrabold sm:text-2xl ${
