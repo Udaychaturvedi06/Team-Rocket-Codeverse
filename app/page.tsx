@@ -1,19 +1,20 @@
 "use client";
 
-import { useEffect, useState, useCallback } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import type { CompareRequest, CompareResponse } from "@/lib/types";
 import { DEFAULT_DEMO_ORIGINS } from "@/lib/config";
+import { SabziMandiCrowdHero } from "@/components/ui/sabzi-mandi-crowd-hero";
+import { ScrollStory } from "@/components/ScrollStory";
 import { FarmerForm } from "@/components/FarmerForm";
 import { MandiCard } from "@/components/MandiCard";
 import { WinnerCard } from "@/components/WinnerCard";
 import { WhatIfSlider } from "@/components/WhatIfSlider";
 import { PoolingPanel } from "@/components/PoolingPanel";
 import { AssumptionsModal } from "@/components/AssumptionsModal";
-import { Footer } from "@/components/Footer";
+import RallyWordmarkFooter from "@/components/ui/rally-wordmark-footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import { Leaf } from "lucide-react";
 
 const MandiMap = dynamic(
   () => import("@/components/MandiMap").then((mod) => mod.MandiMap),
@@ -43,6 +44,7 @@ export default function HomePage() {
   const [data, setData] = useState<CompareResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const sliderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const runCompare = useCallback(async (payload: CompareRequest) => {
     setLoading(true);
@@ -73,83 +75,157 @@ export default function HomePage() {
   const handleTempOffsetChange = (tempOffsetC: number) => {
     const next = { ...request, tempOffsetC };
     setRequest(next);
+    if (sliderTimerRef.current) {
+      clearTimeout(sliderTimerRef.current);
+    }
+    sliderTimerRef.current = setTimeout(() => {
+      void runCompare(next);
+    }, 150);
+  };
+
+  const handleQuickHeatwave = () => {
+    const next = { ...request, tempOffsetC: 5 };
+    setRequest(next);
     void runCompare(next);
+    const el = document.getElementById("simulator");
+    el?.scrollIntoView({ behavior: "smooth" });
   };
 
   return (
-    <main className="mx-auto min-h-screen max-w-6xl px-4 py-6 sm:px-6">
-      <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm">
-            <Leaf className="h-6 w-6" />
-          </div>
-          <div>
-            <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
+      {/* Sticky Minimal Top Navigation */}
+      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--background)]/85 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
+          <a href="#" className="flex items-center gap-2.5">
+            <span className="h-2.5 w-2.5 rounded-full bg-[var(--primary)]" />
+            <span className="font-display text-lg font-extrabold tracking-tight">
               AgriTwin
-            </h1>
-            <p className="text-xs text-[var(--muted-foreground)]">
-              Spoilage-Aware Mandi Intelligence · Madhya Pradesh
-            </p>
-          </div>
-        </div>
+            </span>
+          </a>
 
-        <div className="flex items-center gap-2">
-          {data && <AssumptionsModal assumptions={data.assumptions} />}
-          <ThemeToggle />
+          <nav
+            aria-label="Primary sections"
+            className="hidden items-center gap-7 text-xs font-medium text-[var(--muted-foreground)] md:flex"
+          >
+            <a href="#engine" className="transition hover:text-[var(--foreground)]">
+              Spoilage Engine
+            </a>
+            <a href="#simulator" className="transition hover:text-[var(--foreground)]">
+              Live Simulator
+            </a>
+            <a href="#map" className="transition hover:text-[var(--foreground)]">
+              Route Map
+            </a>
+            <a href="#pooling" className="transition hover:text-[var(--foreground)]">
+              Transport Pool
+            </a>
+          </nav>
+
+          <div className="flex items-center gap-2">
+            {data && <AssumptionsModal assumptions={data.assumptions} />}
+            <ThemeToggle />
+          </div>
         </div>
       </header>
 
-      <div className="space-y-5">
-        <FarmerForm
-          value={request}
-          onChange={setRequest}
-          onSubmit={() => void runCompare(request)}
-          loading={loading}
-        />
+      {/* Sabzi Mandi Crowd Hero & Scroll-Choreographed Story */}
+      <SabziMandiCrowdHero
+        onQuickHeatwave={handleQuickHeatwave}
+        winnerName={data?.winner.mandiName}
+        extraVsNearest={data?.winner.extraVsNearest}
+      />
 
-        {error && (
-          <div className="rounded-xl border border-red-400 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-300">
-            {error}
+      <ScrollStory />
+
+      {/* Live Interactive Decision Workspace */}
+      <main id="simulator" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6 sm:py-20">
+        <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
+              Live Mandi Decision Simulator
+            </h2>
+            <p className="mt-1 text-sm text-[var(--muted-foreground)]">
+              Adjust crop, harvest weight, origin, or ambient heat to watch rankings update.
+            </p>
           </div>
-        )}
+          {loading && (
+            <span className="font-mono-tabular text-xs font-medium text-[var(--primary)]">
+              Recalculating routes &amp; spoilage...
+            </span>
+          )}
+        </div>
 
-        {data && (
-          <>
-            <WinnerCard winner={data.winner} />
+        <div className="space-y-6">
+          <FarmerForm
+            value={request}
+            onChange={setRequest}
+            onSubmit={() => void runCompare(request)}
+            loading={loading}
+          />
 
-            <WhatIfSlider
-              tempOffsetC={request.tempOffsetC ?? 0}
-              onChange={handleTempOffsetChange}
-            />
-
-            <div className="grid gap-4 md:grid-cols-2">
-              {data.results.map((mandi) => (
-                <motion.div
-                  key={mandi.mandiId}
-                  layout
-                  transition={{ type: "spring", stiffness: 260, damping: 24 }}
-                >
-                  <MandiCard
-                    mandi={mandi}
-                    isWinner={mandi.mandiName === data.winner.mandiName}
-                    meta={data.meta}
-                  />
-                </motion.div>
-              ))}
+          {error && (
+            <div className="rounded-xl border border-red-400/60 bg-red-500/10 p-3.5 text-sm text-red-600 dark:text-red-300">
+              {error}
             </div>
+          )}
 
-            <MandiMap
-              origin={request.location}
-              mandis={data.results}
-              winnerMandiName={data.winner.mandiName}
-            />
+          {data && (
+            <>
+              <div className="grid gap-5 lg:grid-cols-12">
+                <div className="lg:col-span-7">
+                  <WinnerCard winner={data.winner} />
+                </div>
+                <div className="lg:col-span-5">
+                  <WhatIfSlider
+                    tempOffsetC={request.tempOffsetC ?? 0}
+                    onChange={handleTempOffsetChange}
+                  />
+                </div>
+              </div>
 
-            <PoolingPanel pooling={data.pooling} />
-          </>
-        )}
-      </div>
+              <div className="grid gap-5 md:grid-cols-2">
+                {data.results.map((mandi) => (
+                  <motion.div
+                    key={mandi.mandiId}
+                    layout
+                    transition={{ type: "spring", stiffness: 260, damping: 24 }}
+                  >
+                    <MandiCard
+                      mandi={mandi}
+                      isWinner={mandi.mandiName === data.winner.mandiName}
+                    />
+                  </motion.div>
+                ))}
+              </div>
 
-      <Footer meta={data?.meta} />
-    </main>
+              <div id="map" className="scroll-mt-20">
+                <MandiMap
+                  origin={request.location}
+                  mandis={data.results}
+                  winnerMandiName={data.winner.mandiName}
+                />
+              </div>
+
+              <div id="pooling" className="scroll-mt-20">
+                <PoolingPanel pooling={data.pooling} />
+              </div>
+            </>
+          )}
+        </div>
+
+      </main>
+
+      <RallyWordmarkFooter
+        word="agritwin"
+        contactLines={
+          data
+            ? [
+                `Prices: ${data.meta.priceSource} (${data.meta.priceDate})`,
+                `Weather: ${data.meta.weatherSource}`,
+              ]
+            : ["Bhopal · Sehore · Raisen", "Team Rocket · Codeverse"]
+        }
+      />
+    </div>
   );
 }
