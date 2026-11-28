@@ -16,7 +16,7 @@ export const CROP_LABELS: Record<string, { en: string; hi: string }> = {
 export const UI_TEXT = {
   en: {
     navAbout: "About",
-    heroPill: "PAN-INDIA MANDI INTELLIGENCE · 10 CROPS · LIVE AGMARKNET",
+    heroPill: "PAN-INDIA MANDI INTELLIGENCE · LIVE AGMARKNET",
     heroLead:
       "AgriTwin tracks live mandi prices, models Q10 heat spoilage along every highway, and pools nearby farmers into shared trucks across India.",
     subtitle: "Spoilage-Aware Mandi Intelligence · Pan-India",
@@ -52,7 +52,7 @@ export const UI_TEXT = {
   },
   hi: {
     navAbout: "हमारे बारे में",
-    heroPill: "अखिल भारतीय मंडी इंटेलिजेंस · 10 फसलें · लाइव एगमार्कनेट",
+    heroPill: "अखिल भारतीय मंडी इंटेलिजेंस · लाइव एगमार्कनेट",
     heroLead:
       "AgriTwin लाइव मंडी भाव ट्रैक करता है, हर हाईवे पर गर्मी से होने वाली खराबी की गणना करता है, और पूरे भारत में पास के किसानों को साझा ट्रकों में जोड़ता है।",
     subtitle: "खराबी-सचेत मंडी सलाह · अखिल भारतीय",
