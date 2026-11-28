@@ -4,7 +4,12 @@ import { useEffect, useState, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import type { CompareRequest, CompareResponse } from "@/lib/types";
+import {
+  SUPPORTED_CROPS,
+  type CompareRequest,
+  type CompareResponse,
+  type CropName,
+} from "@/lib/types";
 import { DEFAULT_DEMO_ORIGINS } from "@/lib/config";
 import { SabziMandiCrowdHero } from "@/components/ui/sabzi-mandi-crowd-hero";
 import { ScrollStory } from "@/components/ScrollStory";
@@ -74,6 +79,17 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const cropParam = params.get("crop");
+    if (
+      cropParam &&
+      (SUPPORTED_CROPS as readonly string[]).includes(cropParam)
+    ) {
+      const next = { ...request, crop: cropParam as CropName };
+      setRequest(next);
+      void runCompare(next);
+      return;
+    }
     void runCompare(request);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);

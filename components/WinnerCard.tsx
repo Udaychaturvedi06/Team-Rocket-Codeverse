@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 import type { CompareWinner } from "@/lib/types";
-import { UI_TEXT, type Lang } from "@/lib/i18n";
+import { CROP_LABELS, UI_TEXT, type Lang } from "@/lib/i18n";
 import { Award, TrendingUp, MessageCircle } from "lucide-react";
 
 interface WinnerCardProps {
@@ -25,10 +25,11 @@ export function WinnerCard({
   const t = UI_TEXT[lang];
 
   const handleWhatsAppShare = () => {
+    const cropLabel = CROP_LABELS[crop]?.[lang] ?? crop;
     const text =
       lang === "hi"
-        ? `🌾 *AgriTwin मंडी सलाह*\nफसल: ${crop} (${quantityKg} किग्रा)\nसर्वश्रेष्ठ मंडी: *${winner.mandiName}*\nअनुमानित शुद्ध कमाई: *₹${bestNetEarnings.toLocaleString("en-IN")}*\nनज़दीकी मंडी से अधिक: *+₹${winner.extraVsNearest.toLocaleString("en-IN")}*\nट्रक पूलिंग बचत: *₹${poolingSavings.toLocaleString("en-IN")}*`
-        : `🌾 *AgriTwin Mandi Recommendation*\nCrop: ${crop} (${quantityKg} kg)\nBest Mandi: *${winner.mandiName}*\nNet Earnings: *₹${bestNetEarnings.toLocaleString("en-IN")}*\nExtra vs Nearest Mandi: *+₹${winner.extraVsNearest.toLocaleString("en-IN")}*\nTransport Pooling Savings: *₹${poolingSavings.toLocaleString("en-IN")}*`;
+        ? `🌾 *AgriTwin मंडी सलाह*\nफसल: ${cropLabel} (${quantityKg} किग्रा)\nसर्वश्रेष्ठ मंडी: *${winner.mandiName}*\nअनुमानित शुद्ध कमाई: *₹${bestNetEarnings.toLocaleString("en-IN")}*\nनज़दीकी मंडी से अधिक: *+₹${winner.extraVsNearest.toLocaleString("en-IN")}*\nट्रक पूलिंग बचत: *₹${poolingSavings.toLocaleString("en-IN")}*`
+        : `🌾 *AgriTwin Mandi Recommendation*\nCrop: ${cropLabel} (${quantityKg} kg)\nBest Mandi: *${winner.mandiName}*\nNet Earnings: *₹${bestNetEarnings.toLocaleString("en-IN")}*\nExtra vs Nearest Mandi: *+₹${winner.extraVsNearest.toLocaleString("en-IN")}*\nTransport Pooling Savings: *₹${poolingSavings.toLocaleString("en-IN")}*`;
 
     window.open(
       `https://wa.me/?text=${encodeURIComponent(text)}`,

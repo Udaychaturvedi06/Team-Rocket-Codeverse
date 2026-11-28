@@ -1,4 +1,4 @@
-import { MANDI_API_CONFIG } from "@/lib/config";
+import { CROP_CONFIG, MANDI_API_CONFIG } from "@/lib/config";
 import type { MandiInfo } from "@/lib/types";
 import { getCachedMandiPrices } from "./cache";
 
@@ -80,12 +80,13 @@ export async function fetchMandiPrices(
 
   try {
     const normalizedState = normalizeAgmarknetState(state);
+    const agmarknetCrop = CROP_CONFIG[crop]?.agmarknetCommodity ?? crop;
     const url = new URL(MANDI_API_CONFIG.baseUrl);
     url.searchParams.set("api-key", apiKey);
     url.searchParams.set("format", "json");
     url.searchParams.set("limit", "50");
     url.searchParams.set("filters[state]", normalizedState);
-    url.searchParams.set("filters[commodity]", crop);
+    url.searchParams.set("filters[commodity]", agmarknetCrop);
 
     const res = await fetch(url.toString(), {
       signal: controller.signal,
@@ -150,12 +151,13 @@ export async function fetchLiveMarketsForState(
 
   try {
     const normalizedState = normalizeAgmarknetState(state);
+    const agmarknetCrop = CROP_CONFIG[crop]?.agmarknetCommodity ?? crop;
     const url = new URL(MANDI_API_CONFIG.baseUrl);
     url.searchParams.set("api-key", apiKey);
     url.searchParams.set("format", "json");
     url.searchParams.set("limit", "50");
     url.searchParams.set("filters[state]", normalizedState);
-    url.searchParams.set("filters[commodity]", crop);
+    url.searchParams.set("filters[commodity]", agmarknetCrop);
 
     const res = await fetch(url.toString(), {
       signal: controller.signal,

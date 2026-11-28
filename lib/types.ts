@@ -1,5 +1,21 @@
 import { z } from "zod";
 
+export const SUPPORTED_CROPS = [
+  "Tomato",
+  "Onion",
+  "Potato",
+  "Green Chilli",
+  "Cauliflower",
+  "Wheat",
+  "Soybean",
+  "Chana",
+  "Mustard",
+  "Maize",
+] as const;
+
+export const CropSchema = z.enum(SUPPORTED_CROPS);
+export type CropName = z.infer<typeof CropSchema>;
+
 export const LatLngSchema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
@@ -7,7 +23,7 @@ export const LatLngSchema = z.object({
 export type LatLng = z.infer<typeof LatLngSchema>;
 
 export const CompareRequestSchema = z.object({
-  crop: z.string().min(1),
+  crop: CropSchema,
   state: z.string().min(1),
   quantityKg: z.number().positive().max(50000),
   location: LatLngSchema,

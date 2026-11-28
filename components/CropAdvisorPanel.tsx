@@ -29,7 +29,16 @@ interface CropAdvisorPanelProps {
 }
 
 const LAND_PRESETS = [0.5, 1, 2, 5];
-const COMPARE_SUPPORTED = new Set(["tomato", "onion", "potato"]);
+const CROP_ID_TO_COMPARE_NAME: Record<string, string> = {
+  tomato: "Tomato",
+  onion: "Onion",
+  potato: "Potato",
+  wheat: "Wheat",
+  soybean: "Soybean",
+  chana: "Chana",
+  mustard: "Mustard",
+  maize: "Maize",
+};
 
 export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
   const [request, setRequest] = useState<CropRecommendRequest>({
@@ -375,12 +384,14 @@ export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
                       Cultivation: ₹{rec.crop.costOfCultivationPerHa.toLocaleString("en-IN")}/ha ·
                       Transport: ₹{rec.transportCostPerHa.toLocaleString("en-IN")}/ha
                     </span>
-                    {COMPARE_SUPPORTED.has(rec.crop.id) && (
+                    {CROP_ID_TO_COMPARE_NAME[rec.crop.id] && (
                       <Link
-                        href={`/#simulator`}
+                        href={`/?crop=${encodeURIComponent(
+                          CROP_ID_TO_COMPARE_NAME[rec.crop.id]
+                        )}#simulator`}
                         className="inline-flex items-center gap-1 font-bold text-[var(--primary)] hover:underline"
                       >
-                        {isHi ? "मंडी तुलना देखें" : "Compare Mandis"}
+                        {isHi ? "मंडी तुलना देखें" : "Compare Live Mandis"}
                         <ArrowRight className="h-3 w-3" />
                       </Link>
                     )}

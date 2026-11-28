@@ -1,8 +1,8 @@
 "use client";
 
-import type { CompareRequest } from "@/lib/types";
+import type { CompareRequest, CropName } from "@/lib/types";
 import { DEFAULT_DEMO_ORIGINS } from "@/lib/config";
-import { UI_TEXT, type Lang } from "@/lib/i18n";
+import { CROP_LABELS, UI_TEXT, type Lang } from "@/lib/i18n";
 import {
   Sprout,
   Scale,
@@ -140,12 +140,23 @@ export function FarmerForm({
           </span>
           <select
             value={value.crop}
-            onChange={(e) => onChange({ ...value, crop: e.target.value })}
+            onChange={(e) => onChange({ ...value, crop: e.target.value as CropName })}
             className="h-10 cursor-pointer rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
           >
-            <option value="Tomato">Tomato (Perishable)</option>
-            <option value="Onion">Onion (Semi-perishable)</option>
-            <option value="Potato">Potato (Semi-perishable)</option>
+            <optgroup label={lang === "hi" ? "सब्ज़ियाँ (जल्दी खराब होने वाली)" : "Vegetables (Perishable)"}>
+              <option value="Tomato">{CROP_LABELS.Tomato[lang]}</option>
+              <option value="Onion">{CROP_LABELS.Onion[lang]}</option>
+              <option value="Potato">{CROP_LABELS.Potato[lang]}</option>
+              <option value="Green Chilli">{CROP_LABELS["Green Chilli"][lang]}</option>
+              <option value="Cauliflower">{CROP_LABELS.Cauliflower[lang]}</option>
+            </optgroup>
+            <optgroup label={lang === "hi" ? "अनाज, दलहन और तिलहन" : "Grains, Pulses & Oilseeds"}>
+              <option value="Wheat">{CROP_LABELS.Wheat[lang]}</option>
+              <option value="Soybean">{CROP_LABELS.Soybean[lang]}</option>
+              <option value="Chana">{CROP_LABELS.Chana[lang]}</option>
+              <option value="Mustard">{CROP_LABELS.Mustard[lang]}</option>
+              <option value="Maize">{CROP_LABELS.Maize[lang]}</option>
+            </optgroup>
           </select>
         </label>
 

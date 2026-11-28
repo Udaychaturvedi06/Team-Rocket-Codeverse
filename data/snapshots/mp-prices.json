@@ -20,6 +20,48 @@
       "sehore-mandi": 1780,
       "dewas-mandi": 1860,
       "indore-choithram": 2050
+    },
+    "Green Chilli": {
+      "bhopal-karond": 3400,
+      "sehore-mandi": 3750,
+      "dewas-mandi": 3900,
+      "indore-choithram": 4250
+    },
+    "Cauliflower": {
+      "bhopal-karond": 1850,
+      "sehore-mandi": 2100,
+      "dewas-mandi": 2200,
+      "indore-choithram": 2450
+    },
+    "Wheat": {
+      "bhopal-karond": 2425,
+      "sehore-mandi": 2510,
+      "dewas-mandi": 2540,
+      "indore-choithram": 2620
+    },
+    "Soybean": {
+      "bhopal-karond": 4450,
+      "sehore-mandi": 4620,
+      "dewas-mandi": 4710,
+      "indore-choithram": 4820
+    },
+    "Chana": {
+      "bhopal-karond": 5450,
+      "sehore-mandi": 5620,
+      "dewas-mandi": 5690,
+      "indore-choithram": 5810
+    },
+    "Mustard": {
+      "bhopal-karond": 5520,
+      "sehore-mandi": 5680,
+      "dewas-mandi": 5740,
+      "indore-choithram": 5850
+    },
+    "Maize": {
+      "bhopal-karond": 2150,
+      "sehore-mandi": 2240,
+      "dewas-mandi": 2290,
+      "indore-choithram": 2360
     }
   }
 }

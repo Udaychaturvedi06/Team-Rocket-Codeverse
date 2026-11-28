@@ -1,5 +1,18 @@
 export type Lang = "en" | "hi";
 
+export const CROP_LABELS: Record<string, { en: string; hi: string }> = {
+  Tomato: { en: "Tomato", hi: "टमाटर" },
+  Onion: { en: "Onion", hi: "प्याज" },
+  Potato: { en: "Potato", hi: "आलू" },
+  "Green Chilli": { en: "Green Chilli", hi: "हरी मिर्च" },
+  Cauliflower: { en: "Cauliflower", hi: "फूलगोभी" },
+  Wheat: { en: "Wheat", hi: "गेहूं" },
+  Soybean: { en: "Soybean", hi: "सोयाबीन" },
+  Chana: { en: "Chana", hi: "चना" },
+  Mustard: { en: "Mustard", hi: "सरसों" },
+  Maize: { en: "Maize", hi: "मक्का" },
+};
+
 export const UI_TEXT = {
   en: {
     navAbout: "About",

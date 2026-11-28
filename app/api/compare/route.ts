@@ -306,14 +306,14 @@ export async function POST(request: Request) {
       DEFAULT_DEMO_ORIGINS[0]
     );
     const poolingFarmers =
-      distFromBhopalKm > 50
-        ? generateSimulatedFarmers(
+      distFromBhopalKm <= 50 && crop === "Tomato"
+        ? (farmersData as Farmer[])
+        : generateSimulatedFarmers(
             effectiveLocation,
             { lat: winningMandiInfo.lat, lng: winningMandiInfo.lng },
             crop,
             dispatchTime
-          )
-        : (farmersData as Farmer[]);
+          );
 
     const pooling = simulatePooling({
       userCrop: crop,

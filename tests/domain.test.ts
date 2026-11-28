@@ -8,6 +8,7 @@ import {
 import { rankMandis, type MandiCandidateInput } from "@/lib/ranking";
 import { parseDispatchMs, simulatePooling } from "@/lib/pooling";
 import { getCachedMandiPrices } from "@/lib/mandi/cache";
+import { SUPPORTED_CROPS } from "@/lib/types";
 import type { Farmer, MandiInfo } from "@/lib/types";
 
 describe("Unit Conversion & Spoilage Model", () => {
@@ -90,10 +91,88 @@ describe("Crop Baselines & Timezone Safety", () => {
     expect(o.baselineLossFraction).toBeCloseTo(0.0605, 4);
     expect(p.baselineLossFraction).toBeCloseTo(0.0651, 4);
 
-    for (const crop of ["Tomato", "Onion", "Potato"]) {
+    for (const crop of SUPPORTED_CROPS) {
       const snap = getCachedMandiPrices(crop);
       expect(Object.keys(snap.pricesByMandi).length).toBeGreaterThanOrEqual(4);
     }
+  });
+
+  it("supports Green Chilli and Wheat end-to-end across spoilage, ranking, and pooling", () => {
+    const mandiA: MandiInfo = {
+      id: "bhopal-karond",
+      name: "Bhopal (Karond Mandi)",
+      district: "Bhopal",
+      state: "Madhya Pradesh",
+      lat: 23.2905,
+      lng: 77.4036,
+      agmarknetMarket: "Bhopal",
+    };
+    const mandiB: MandiInfo = {
+      id: "sehore-mandi",
+      name: "Sehore Mandi",
+      district: "Sehore",
+      state: "Madhya Pradesh",
+      lat: 23.2032,
+      lng: 77.0844,
+      agmarknetMarket: "Sehore",
+    };
+
+    const chilliSpoil = calculateSpoilage("Green Chilli", 4, 35);
+    const wheatSpoil = calculateSpoilage("Wheat", 4, 35);
+    expect(chilliSpoil.journeyLossFraction).toBeGreaterThan(
+      wheatSpoil.journeyLossFraction
+    );
+
+    const wheatRank = rankMandis({
+      crop: "Wheat",
+      quantityKg: 6000,
+      candidates: [
+        {
+          mandi: mandiA,
+          distanceKm: 10,
+          travelHours: 0.25,
+          routingSource: "haversine_fallback",
+          tempC: 30,
+          modalPricePerQuintal: 2425,
+        },
+        {
+          mandi: mandiB,
+          distanceKm: 40,
+          travelHours: 0.9,
+          routingSource: "haversine_fallback",
+          tempC: 30,
+          modalPricePerQuintal: 2510,
+        },
+      ],
+    });
+    expect(wheatRank.results[0].vehicleList).toEqual([
+      "1x Medium Truck (5,000 kg)",
+      "1x Mini Pickup (1,000 kg)",
+    ]);
+
+    const wheatPool = simulatePooling({
+      userCrop: "Wheat",
+      userQuantityKg: 1000,
+      userLocation: { lat: 23.2599, lng: 77.4126 },
+      userDispatchTime: "2026-11-28T06:00",
+      targetMandi: mandiB,
+      targetMandiDistanceKm: 40,
+      userSoloCost: 1070,
+      farmers: [
+        {
+          id: "w-1",
+          name: "Harish",
+          village: "Phanda",
+          crop: "Wheat",
+          quantityKg: 800,
+          location: { lat: 23.235, lng: 77.245 },
+          dispatchWindowStart: "2026-11-28T05:30:00",
+          dispatchWindowEnd: "2026-11-28T09:00:00",
+        },
+      ],
+    });
+    expect(wheatPool.eligible).toBe(true);
+    expect(wheatPool.userSavings).toBeGreaterThan(0);
   });
 
   it("parses naive local, HH:mm, and UTC timestamps consistently in IST", () => {
