@@ -2,6 +2,7 @@ export type Lang = "en" | "hi";
 
 export const UI_TEXT = {
   en: {
+    navAbout: "About",
     subtitle: "Spoilage-Aware Mandi Intelligence · Madhya Pradesh",
     formTitle: "Harvest & Dispatch Details",
     quickLoad: "Quick load:",
@@ -34,6 +35,7 @@ export const UI_TEXT = {
     farmersUnit: "Farmers",
   },
   hi: {
+    navAbout: "हमारे बारे में",
     subtitle: "खराबी-सचेत मंडी सलाह · मध्य प्रदेश",
     formTitle: "फसल और भेजने का विवरण",
     quickLoad: "तुरंत चुनें:",

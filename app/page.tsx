@@ -8,7 +8,7 @@ import type { CompareRequest, CompareResponse } from "@/lib/types";
 import { DEFAULT_DEMO_ORIGINS } from "@/lib/config";
 import { SabziMandiCrowdHero } from "@/components/ui/sabzi-mandi-crowd-hero";
 import { ScrollStory } from "@/components/ScrollStory";
-import { type Lang } from "@/lib/i18n";
+import { UI_TEXT, type Lang } from "@/lib/i18n";
 import { FarmerForm } from "@/components/FarmerForm";
 import { MandiCard } from "@/components/MandiCard";
 import { WinnerCard } from "@/components/WinnerCard";
@@ -45,6 +45,7 @@ export default function HomePage() {
   });
 
   const [lang, setLang] = useState<Lang>("en");
+  const t = UI_TEXT[lang];
   const [data, setData] = useState<CompareResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -112,8 +113,8 @@ export default function HomePage() {
             aria-label="Primary sections"
             className="hidden items-center gap-7 text-xs font-medium text-[var(--muted-foreground)] md:flex"
           >
-            <a href="#engine" className="transition hover:text-[var(--foreground)]">
-              Spoilage Engine
+            <a href="#about" className="transition hover:text-[var(--foreground)]">
+              {t.navAbout}
             </a>
             <a href="#simulator" className="transition hover:text-[var(--foreground)]">
               Live Simulator
@@ -160,7 +161,7 @@ export default function HomePage() {
         extraVsNearest={data?.winner.extraVsNearest}
       />
 
-      <ScrollStory />
+      <ScrollStory lang={lang} />
 
       {/* Live Interactive Decision Workspace */}
       <main id="simulator" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6 sm:py-20">
