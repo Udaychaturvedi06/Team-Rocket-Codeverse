@@ -94,6 +94,59 @@ body {
   background: var(--muted-foreground);
 }
 
+/* Apple-style luminous frosted glassmorphism */
+.glass-surface {
+  background: linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.52) 0%,
+    rgba(255, 255, 255, 0.34) 100%
+  );
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  backdrop-filter: blur(24px) saturate(165%);
+  border-color: rgba(255, 255, 255, 0.72) !important;
+  box-shadow:
+    0 14px 36px -14px rgba(15, 30, 18, 0.14),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.85),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.28);
+}
+
+.dark .glass-surface {
+  background: linear-gradient(
+    135deg,
+    rgba(24, 40, 29, 0.56) 0%,
+    rgba(12, 22, 15, 0.44) 100%
+  );
+  border-color: rgba(255, 255, 255, 0.18) !important;
+  box-shadow:
+    0 18px 42px -14px rgba(0, 0, 0, 0.55),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.glass-inset {
+  background-color: rgba(255, 255, 255, 0.35);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+.dark .glass-inset {
+  background-color: rgba(8, 14, 10, 0.38);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.glass-nav {
+  background-color: rgba(244, 247, 242, 0.62);
+  -webkit-backdrop-filter: blur(20px) saturate(160%);
+  backdrop-filter: blur(20px) saturate(160%);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.65);
+}
+
+.dark .glass-nav {
+  background-color: rgba(8, 14, 10, 0.62);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
 /* Dark mode Leaflet map tile adaptation */
 .dark .leaflet-tile-pane {
   filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(85%);
@@ -104,4 +157,39 @@ body {
 }
 .dark .leaflet-control-attribution a {
   color: #22c55e !important;
+}
+
+/* GlowWidgets 3D tilt, sheen & tempo animations */
+.gw-shell {
+  transform: perspective(900px) rotateX(var(--gw-rx, 0deg)) rotateY(var(--gw-ry, 0deg)) scale(var(--gw-s, 1));
+  transition: transform .55s cubic-bezier(.2, .8, .2, 1);
+  will-change: transform;
+}
+.gw-shell:hover { --gw-s: 1.012; }
+.gw-shell:active { --gw-s: .985; }
+.gw-sheen {
+  background: radial-gradient(60% 70% at var(--gw-mx, 50%) var(--gw-my, 0%), rgba(255, 255, 255, .13), transparent 62%);
+  opacity: var(--gw-hl, 0);
+  transition: opacity .45s ease;
+}
+@keyframes gw-breathe { 0%, 100% { opacity: .78 } 50% { opacity: 1 } }
+@keyframes gw-fly {
+  0% { left: 5%; opacity: 0 }
+  7% { opacity: 1 }
+  86% { left: 95%; opacity: 1 }
+  94%, 100% { left: 95%; opacity: 0 }
+}
+@keyframes gw-trail {
+  0% { clip-path: inset(0 95% 0 0); opacity: 0 }
+  7% { opacity: 1 }
+  86% { clip-path: inset(0 5% 0 0); opacity: 1 }
+  94%, 100% { clip-path: inset(0 5% 0 0); opacity: 0 }
+}
+@keyframes gw-bob { 0%, 100% { transform: translateY(-1.2px) } 50% { transform: translateY(1.2px) } }
+.gw-root [data-gw-anim] { animation-play-state: paused; }
+.gw-root[data-active="true"] [data-gw-anim] { animation-play-state: running; }
+@media (prefers-reduced-motion: reduce) {
+  .gw-shell { transition: none; transform: none; }
+  .gw-root [data-gw-anim] { animation: none !important; }
+  .gw-root [data-gw-enter] { transition: none !important; }
 }

@@ -40,9 +40,17 @@ export function ScrollStory() {
     <section
       ref={sectionRef}
       id="engine"
-      className="border-b border-[var(--border)] bg-[var(--background)] py-16 sm:py-24"
+      className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--background)] py-16 sm:py-24"
     >
-      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-45 dark:opacity-30"
+        style={{
+          background:
+            "radial-gradient(ellipse 50% 60% at 20% 65%, rgba(34, 197, 94, 0.22), transparent 70%), radial-gradient(ellipse 45% 55% at 82% 45%, rgba(245, 158, 11, 0.18), transparent 70%)",
+        }}
+      />
+      <div className="relative z-10 mx-auto max-w-6xl px-4 sm:px-6">
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <h2 className="font-display text-2xl font-extrabold tracking-tight text-[var(--foreground)] sm:text-4xl">
@@ -62,7 +70,7 @@ export function ScrollStory() {
           />
         </div>
 
-        <div className="mt-10 grid gap-8 md:grid-cols-3 md:gap-10">
+        <div className="mt-10 grid gap-6 md:grid-cols-3 md:gap-8">
           {STAGES.map((stage, idx) => (
             <motion.div
               key={stage.step}
@@ -74,7 +82,7 @@ export function ScrollStory() {
                 delay: idx * 0.1,
                 ease: [0.22, 1, 0.36, 1],
               }}
-              className="flex flex-col justify-between border-t border-[var(--border)] pt-5"
+              className="glass-surface flex flex-col justify-between rounded-2xl border p-6"
             >
               <div>
                 <div className="flex items-center justify-between font-mono-tabular text-xs">

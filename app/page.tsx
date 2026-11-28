@@ -2,7 +2,6 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
-import { motion } from "framer-motion";
 import type { CompareRequest, CompareResponse } from "@/lib/types";
 import { DEFAULT_DEMO_ORIGINS } from "@/lib/config";
 import { SabziMandiCrowdHero } from "@/components/ui/sabzi-mandi-crowd-hero";
@@ -13,20 +12,25 @@ import { WinnerCard } from "@/components/WinnerCard";
 import { WhatIfSlider } from "@/components/WhatIfSlider";
 import { PoolingPanel } from "@/components/PoolingPanel";
 import { AssumptionsModal } from "@/components/AssumptionsModal";
+import { FlightWidget } from "@/components/ui/glow-widgets";
 import RallyWordmarkFooter from "@/components/ui/rally-wordmark-footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import { AgriTwinLogo } from "@/components/AgriTwinLogo";
+import { BarChart3, MapPin, Users, Thermometer } from "lucide-react";
 
 const MandiMap = dynamic(
   () => import("@/components/MandiMap").then((mod) => mod.MandiMap),
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-80 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)]">
+      <div className="glass-surface flex h-80 items-center justify-center rounded-2xl border text-xs text-[var(--muted-foreground)]">
         Loading interactive mandi map...
       </div>
     ),
   }
 );
+
+type SimTab = "rankings" | "map" | "pooling";
 
 export default function HomePage() {
   const [request, setRequest] = useState<CompareRequest>({
@@ -44,6 +48,8 @@ export default function HomePage() {
   const [data, setData] = useState<CompareResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [activeTab, setActiveTab] = useState<SimTab>("rankings");
+  const [selectedMandiId, setSelectedMandiId] = useState<string | null>(null);
   const sliderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const runCompare = useCallback(async (payload: CompareRequest) => {
@@ -91,17 +97,15 @@ export default function HomePage() {
     el?.scrollIntoView({ behavior: "smooth" });
   };
 
+  const selectedMandi =
+    data?.results.find((m) => m.mandiId === selectedMandiId) ?? data?.results[0] ?? null;
+
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
-      {/* Sticky Minimal Top Navigation */}
-      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--background)]/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <a href="#" className="flex items-center gap-2.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-[var(--primary)]" />
-            <span className="font-display text-lg font-extrabold tracking-tight">
-              AgriTwin
-            </span>
-          </a>
+    <div className="min-h-screen overflow-x-clip bg-[var(--background)] text-[var(--foreground)]">
+      {/* Sticky Frosted Top Navigation */}
+      <header className="glass-nav sticky top-0 z-40">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+          <AgriTwinLogo loading={loading} />
 
           <nav
             aria-label="Primary sections"
@@ -110,18 +114,30 @@ export default function HomePage() {
             <a href="#engine" className="transition hover:text-[var(--foreground)]">
               Spoilage Engine
             </a>
-            <a href="#simulator" className="transition hover:text-[var(--foreground)]">
+            <a
+              href="#simulator"
+              onClick={() => setActiveTab("rankings")}
+              className="transition hover:text-[var(--foreground)]"
+            >
               Live Simulator
             </a>
-            <a href="#map" className="transition hover:text-[var(--foreground)]">
+            <a
+              href="#simulator"
+              onClick={() => setActiveTab("map")}
+              className="transition hover:text-[var(--foreground)]"
+            >
               Route Map
             </a>
-            <a href="#pooling" className="transition hover:text-[var(--foreground)]">
+            <a
+              href="#simulator"
+              onClick={() => setActiveTab("pooling")}
+              className="transition hover:text-[var(--foreground)]"
+            >
               Transport Pool
             </a>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
             {data && <AssumptionsModal assumptions={data.assumptions} />}
             <ThemeToggle />
           </div>
@@ -138,85 +154,242 @@ export default function HomePage() {
       <ScrollStory />
 
       {/* Live Interactive Decision Workspace */}
-      <main id="simulator" className="mx-auto max-w-6xl scroll-mt-20 px-4 py-14 sm:px-6 sm:py-20">
-        <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
-          <div>
-            <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Live Mandi Decision Simulator
-            </h2>
-            <p className="mt-1 text-sm text-[var(--muted-foreground)]">
-              Adjust crop, harvest weight, origin, or ambient heat to watch rankings update.
-            </p>
-          </div>
-          {loading && (
-            <span className="font-mono-tabular text-xs font-medium text-[var(--primary)]">
-              Recalculating routes &amp; spoilage...
-            </span>
-          )}
-        </div>
-
-        <div className="space-y-6">
-          <FarmerForm
-            value={request}
-            onChange={setRequest}
-            onSubmit={() => void runCompare(request)}
-            loading={loading}
+      <div className="relative overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div
+            className="absolute -left-24 top-8 h-[460px] w-[560px] rounded-full opacity-55 blur-3xl dark:opacity-35"
+            style={{ background: "radial-gradient(circle, #34d399 0%, #059669 45%, transparent 72%)" }}
           />
-
-          {error && (
-            <div className="rounded-xl border border-red-400/60 bg-red-500/10 p-3.5 text-sm text-red-600 dark:text-red-300">
-              {error}
-            </div>
-          )}
-
-          {data && (
-            <>
-              <div className="grid gap-5 lg:grid-cols-12">
-                <div className="lg:col-span-7">
-                  <WinnerCard winner={data.winner} />
-                </div>
-                <div className="lg:col-span-5">
-                  <WhatIfSlider
-                    tempOffsetC={request.tempOffsetC ?? 0}
-                    onChange={handleTempOffsetChange}
-                  />
-                </div>
-              </div>
-
-              <div className="grid gap-5 md:grid-cols-2">
-                {data.results.map((mandi) => (
-                  <motion.div
-                    key={mandi.mandiId}
-                    layout
-                    transition={{ type: "spring", stiffness: 260, damping: 24 }}
-                  >
-                    <MandiCard
-                      mandi={mandi}
-                      isWinner={mandi.mandiName === data.winner.mandiName}
-                    />
-                  </motion.div>
-                ))}
-              </div>
-
-              <div id="map" className="scroll-mt-20">
-                <MandiMap
-                  origin={request.location}
-                  mandis={data.results}
-                  winnerMandiName={data.winner.mandiName}
-                />
-              </div>
-
-              <div id="pooling" className="scroll-mt-20">
-                <PoolingPanel pooling={data.pooling} />
-              </div>
-            </>
-          )}
+          <div
+            className="absolute -right-20 top-[28%] h-[500px] w-[500px] rounded-full opacity-50 blur-3xl dark:opacity-30"
+            style={{ background: "radial-gradient(circle, #fbbf24 0%, #d97706 48%, transparent 72%)" }}
+          />
+          <div
+            className="absolute left-[20%] bottom-[-60px] h-[440px] w-[560px] rounded-full opacity-45 blur-3xl dark:opacity-30"
+            style={{ background: "radial-gradient(circle, #38bdf8 0%, #0284c7 45%, transparent 72%)" }}
+          />
         </div>
 
-      </main>
+        <main id="simulator" className="relative z-10 mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24">
+          <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+            <div>
+              <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-4xl">
+                Live Mandi Decision Simulator
+              </h2>
+              <p className="mt-1.5 text-sm text-[var(--muted-foreground)]">
+                Compare net realization across Madhya Pradesh mandis after Q10 spoilage and freight.
+              </p>
+            </div>
+            {loading && (
+              <span className="font-mono-tabular text-xs font-medium text-[var(--primary)]">
+                Recalculating...
+              </span>
+            )}
+          </div>
+
+          <div className="space-y-6">
+            <FarmerForm
+              value={request}
+              onChange={setRequest}
+              onSubmit={() => void runCompare(request)}
+              loading={loading}
+            />
+
+            {error && (
+              <div className="rounded-xl border border-red-400/60 bg-red-500/10 p-3.5 text-sm text-red-600 dark:text-red-300">
+                {error}
+              </div>
+            )}
+
+            {data && (
+              <>
+                <div className="grid gap-6 lg:grid-cols-12">
+                  <div className="lg:col-span-7">
+                    <WinnerCard
+                      winner={data.winner}
+                      earningsCurve={data.results.slice().reverse().map((m) => m.netEarnings)}
+                      mandiLabels={data.results
+                        .slice()
+                        .reverse()
+                        .map((m) => m.mandiName.split(" ")[0])}
+                    />
+                  </div>
+                  <div className="lg:col-span-5">
+                    <WhatIfSlider
+                      tempOffsetC={request.tempOffsetC ?? 0}
+                      baseTempC={
+                        data.results[0]
+                          ? data.results[0].tempC - (request.tempOffsetC ?? 0)
+                          : 26.3
+                      }
+                      onChange={handleTempOffsetChange}
+                    />
+                  </div>
+                </div>
+
+                {/* Clean Segmented Glass View Tabs */}
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                  <div
+                    role="tablist"
+                    aria-label="Simulator views"
+                    className="glass-surface flex w-full flex-wrap rounded-xl border p-1 sm:inline-flex sm:w-auto sm:flex-nowrap"
+                  >
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={activeTab === "rankings"}
+                      onClick={() => setActiveTab("rankings")}
+                      className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition sm:flex-none sm:gap-2 sm:px-4 ${
+                        activeTab === "rankings"
+                          ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs"
+                          : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                      }`}
+                    >
+                      <BarChart3 className="h-3.5 w-3.5 shrink-0" />
+                      <span>Mandi Rankings ({data.results.length})</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={activeTab === "map"}
+                      onClick={() => setActiveTab("map")}
+                      className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition sm:flex-none sm:gap-2 sm:px-4 ${
+                        activeTab === "map"
+                          ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs"
+                          : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                      }`}
+                    >
+                      <MapPin className="h-3.5 w-3.5 shrink-0" />
+                      <span>Route Map</span>
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={activeTab === "pooling"}
+                      onClick={() => setActiveTab("pooling")}
+                      className={`inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition sm:w-auto sm:gap-2 sm:px-4 ${
+                        activeTab === "pooling"
+                          ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs"
+                          : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                      }`}
+                    >
+                      <Users className="h-3.5 w-3.5 shrink-0" />
+                      <span>Transport Pool (Saves ₹{data.pooling.userSavings.toLocaleString("en-IN")})</span>
+                    </button>
+                  </div>
+                </div>
+
+                {/* Tab Content */}
+                {activeTab === "rankings" && (
+                  <div className="grid items-start gap-6 lg:grid-cols-12">
+                    {/* Left: Clean Ranked Mandi List */}
+                    <div className="space-y-3 lg:col-span-5">
+                      {data.results.map((mandi) => {
+                        const isSelected = selectedMandi?.mandiId === mandi.mandiId;
+                        const isWinner = mandi.mandiName === data.winner.mandiName;
+                        return (
+                          <button
+                            key={mandi.mandiId}
+                            type="button"
+                            onClick={() => setSelectedMandiId(mandi.mandiId)}
+                            className={`glass-surface flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border p-4 text-left transition ${
+                              isSelected
+                                ? "border-[var(--primary)] ring-2 ring-[var(--primary)]/35"
+                                : "hover:border-[var(--muted-foreground)]/40"
+                            }`}
+                          >
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-2">
+                                <span
+                                  className={`rounded-full px-2 py-0.5 font-mono-tabular text-[11px] font-bold ${
+                                    isWinner
+                                      ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                                      : "bg-[var(--secondary)] text-[var(--secondary-foreground)]"
+                                  }`}
+                                >
+                                  #{mandi.rank}
+                                </span>
+                                <span className="truncate text-sm font-bold text-[var(--foreground)]">
+                                  {mandi.mandiName}
+                                </span>
+                              </div>
+                              <p className="mt-1.5 flex items-center gap-2 font-mono-tabular text-xs text-[var(--muted-foreground)]">
+                                <span>{mandi.distanceKm.toFixed(1)} km</span>
+                                <span>·</span>
+                                <span>{mandi.travelHours.toFixed(1)}h</span>
+                                <span>·</span>
+                                <span className="inline-flex items-center gap-0.5">
+                                  <Thermometer className="h-3 w-3 text-amber-500" />
+                                  {mandi.tempC}°C
+                                </span>
+                              </p>
+                            </div>
+
+                            <div className="shrink-0 text-right">
+                              <p className="font-mono-tabular text-lg font-bold text-[var(--primary)]">
+                                ₹{mandi.netEarnings.toLocaleString("en-IN")}
+                              </p>
+                              <p className="font-mono-tabular text-[11px] text-amber-600 dark:text-amber-400">
+                                -{(mandi.totalLossFraction * 100).toFixed(1)}% loss
+                              </p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {/* Right: Selected Mandi Deep-Dive */}
+                    <div className="lg:col-span-7">
+                      {selectedMandi && (
+                        <MandiCard
+                          mandi={selectedMandi}
+                          isWinner={selectedMandi.mandiName === data.winner.mandiName}
+                        />
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {activeTab === "map" && (
+                  <div className="space-y-5">
+                    <div
+                      className="gw-root mx-auto w-full max-w-[330px]"
+                      data-active="true"
+                      style={{ containerType: "inline-size" }}
+                    >
+                      <FlightWidget
+                        seen
+                        index={0}
+                        from={{ code: "FRM", city: "Farm Origin" }}
+                        to={{
+                          code: data.winner.mandiName.slice(0, 3).toUpperCase(),
+                          city: data.winner.mandiName.split(" ")[0],
+                        }}
+                        departure="6:00 AM"
+                        arrival={`${(6 + (data.results[0]?.travelHours ?? 0.6)).toFixed(1)} AM`}
+                        duration={`${(data.results[0]?.distanceKm ?? 36.4).toFixed(1)} KM`}
+                        day="Today"
+                        gate={`${data.results[0]?.tempC ?? 26}°C`}
+                      />
+                    </div>
+                    <MandiMap
+                      origin={request.location}
+                      mandis={data.results}
+                      winnerMandiName={data.winner.mandiName}
+                    />
+                  </div>
+                )}
+
+                {activeTab === "pooling" && <PoolingPanel pooling={data.pooling} />}
+              </>
+            )}
+          </div>
+        </main>
+      </div>
 
       <RallyWordmarkFooter
         word="agritwin"
+        crop={request.crop}
         contactLines={
           data
             ? [

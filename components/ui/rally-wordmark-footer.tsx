@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react"
+import { ChromaticButton } from "@/components/chromatic-button"
 
 /**
  * RallyWordmarkFooter
@@ -33,6 +34,8 @@ export interface RallyWordmarkFooterProps {
   copyright?: string[]
   /** Hint shown beside the score. */
   hint?: string
+  /** Active crop from the simulator ("Tomato" | "Onion" | "Potato"). */
+  crop?: string
   ballColor?: string
   /** Keep a short rally going when nobody is playing. Off under reduced motion. */
   autoPlay?: boolean
@@ -496,55 +499,180 @@ export function ghost(w: World, dt: number, wait: number): boolean {
   return true
 }
 
-/** Draws a glossy ripe tomato with a green leafy calyx & stem. */
-function drawTomato(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, color: string, tilt: number) {
+/** Draws a glossy ripe tomato, cured purple onion, or earthy potato. */
+function drawProduce(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  r: number,
+  crop: string,
+  color: string,
+  tilt: number
+) {
   ctx.save()
   ctx.translate(x, y)
   ctx.rotate(tilt)
 
-  // Plump tomato body (slightly wider than tall)
-  ctx.fillStyle = color
-  ctx.beginPath()
-  ctx.ellipse(0, 1, r * 1.08, r * 0.96, 0, 0, Math.PI * 2)
-  ctx.fill()
+  const kind = crop.toLowerCase()
+  if (kind === "onion") {
+    // Tapered purple onion bulb
+    ctx.fillStyle = "#9333ea"
+    ctx.beginPath()
+    ctx.moveTo(0, -r * 1.15)
+    ctx.bezierCurveTo(r * 1.15, -r * 0.45, r * 1.12, r * 0.92, 0, r * 0.98)
+    ctx.bezierCurveTo(-r * 1.12, r * 0.92, -r * 1.15, -r * 0.45, 0, -r * 1.15)
+    ctx.fill()
 
-  // Subtle darker shading on bottom-right
-  ctx.fillStyle = "rgba(0,0,0,0.14)"
-  ctx.beginPath()
-  ctx.arc(r * 0.16, r * 0.18, r * 0.82, 0.2, Math.PI * 1.15)
-  ctx.fill()
+    // Subtle onion skin ribs
+    ctx.strokeStyle = "rgba(255,255,255,0.2)"
+    ctx.lineWidth = Math.max(1.2, r * 0.08)
+    ctx.beginPath()
+    ctx.quadraticCurveTo(-r * 0.45, 0, 0, r * 0.92)
+    ctx.moveTo(0, -r * 1.05)
+    ctx.quadraticCurveTo(r * 0.45, 0, 0, r * 0.92)
+    ctx.stroke()
 
-  // Glossy specular highlight
-  ctx.fillStyle = "rgba(255,255,255,0.45)"
-  ctx.beginPath()
-  ctx.ellipse(-r * 0.36, -r * 0.28, r * 0.24, r * 0.13, -0.55, 0, Math.PI * 2)
-  ctx.fill()
+    // Highlight
+    ctx.fillStyle = "rgba(255,255,255,0.32)"
+    ctx.beginPath()
+    ctx.ellipse(-r * 0.35, -r * 0.1, r * 0.16, r * 0.32, -0.3, 0, Math.PI * 2)
+    ctx.fill()
 
-  // Green leafy calyx (5-point star)
-  ctx.fillStyle = "#16a34a"
-  ctx.beginPath()
-  for (let i = 0; i < 5; i++) {
-    const ang = (i * Math.PI * 2) / 5 - Math.PI / 2
-    const tipX = Math.cos(ang) * r * 0.48
-    const tipY = -r * 0.72 + Math.sin(ang) * r * 0.24
-    const nextAng = ang + Math.PI / 5
-    const inX = Math.cos(nextAng) * r * 0.18
-    const inY = -r * 0.72 + Math.sin(nextAng) * r * 0.1
-    if (i === 0) ctx.moveTo(tipX, tipY)
-    else ctx.lineTo(tipX, tipY)
-    ctx.lineTo(inX, inY)
+    // Green sprout shoots
+    ctx.strokeStyle = "#22c55e"
+    ctx.lineWidth = Math.max(2.2, r * 0.14)
+    ctx.lineCap = "round"
+    ctx.beginPath()
+    ctx.moveTo(-r * 0.06, -r * 1.05)
+    ctx.quadraticCurveTo(-r * 0.25, -r * 1.45, -r * 0.35, -r * 1.5)
+    ctx.moveTo(r * 0.05, -r * 1.05)
+    ctx.quadraticCurveTo(r * 0.22, -r * 1.48, r * 0.32, -r * 1.45)
+    ctx.stroke()
+  } else if (kind === "potato") {
+    // Organic golden-brown potato tuber
+    ctx.fillStyle = "#c27d38"
+    ctx.beginPath()
+    ctx.ellipse(0, 0, r * 1.14, r * 0.84, -0.15, 0, Math.PI * 2)
+    ctx.fill()
+
+    // Warm shading
+    ctx.fillStyle = "rgba(92,50,15,0.22)"
+    ctx.beginPath()
+    ctx.ellipse(r * 0.15, r * 0.16, r * 0.95, r * 0.66, -0.15, 0.2, Math.PI * 1.15)
+    ctx.fill()
+
+    // Soft highlight
+    ctx.fillStyle = "rgba(255,245,220,0.35)"
+    ctx.beginPath()
+    ctx.ellipse(-r * 0.38, -r * 0.26, r * 0.28, r * 0.13, -0.35, 0, Math.PI * 2)
+    ctx.fill()
+
+    // Potato eyes/dimples
+    ctx.fillStyle = "#6b3e14"
+    for (const [dx, dy] of [
+      [-0.4, 0.15],
+      [0.32, -0.2],
+      [0.45, 0.25],
+      [-0.05, 0.35],
+    ]) {
+      ctx.beginPath()
+      ctx.arc(r * dx, r * dy, r * 0.075, 0, Math.PI * 2)
+      ctx.fill()
+    }
+  } else {
+    // Ripe glossy tomato
+    ctx.fillStyle = color
+    ctx.beginPath()
+    ctx.ellipse(0, 1, r * 1.08, r * 0.96, 0, 0, Math.PI * 2)
+    ctx.fill()
+
+    ctx.fillStyle = "rgba(0,0,0,0.14)"
+    ctx.beginPath()
+    ctx.arc(r * 0.16, r * 0.18, r * 0.82, 0.2, Math.PI * 1.15)
+    ctx.fill()
+
+    ctx.fillStyle = "rgba(255,255,255,0.45)"
+    ctx.beginPath()
+    ctx.ellipse(-r * 0.36, -r * 0.28, r * 0.24, r * 0.13, -0.55, 0, Math.PI * 2)
+    ctx.fill()
+
+    ctx.fillStyle = "#16a34a"
+    ctx.beginPath()
+    for (let i = 0; i < 5; i++) {
+      const ang = (i * Math.PI * 2) / 5 - Math.PI / 2
+      const tipX = Math.cos(ang) * r * 0.48
+      const tipY = -r * 0.72 + Math.sin(ang) * r * 0.24
+      const nextAng = ang + Math.PI / 5
+      const inX = Math.cos(nextAng) * r * 0.18
+      const inY = -r * 0.72 + Math.sin(nextAng) * r * 0.1
+      if (i === 0) ctx.moveTo(tipX, tipY)
+      else ctx.lineTo(tipX, tipY)
+      ctx.lineTo(inX, inY)
+    }
+    ctx.closePath()
+    ctx.fill()
+
+    ctx.strokeStyle = "#15803d"
+    ctx.lineWidth = Math.max(2.5, r * 0.16)
+    ctx.lineCap = "round"
+    ctx.beginPath()
+    ctx.moveTo(0, -r * 0.72)
+    ctx.quadraticCurveTo(r * 0.08, -r * 1.05, r * 0.22, -r * 1.12)
+    ctx.stroke()
   }
-  ctx.closePath()
-  ctx.fill()
 
-  // Short green stem
-  ctx.strokeStyle = "#15803d"
-  ctx.lineWidth = Math.max(2.5, r * 0.16)
-  ctx.lineCap = "round"
+  ctx.restore()
+}
+
+/** Draws a subtle harvest ground line and a wooden sabzi mandi crate on the right edge. */
+function drawMandiFloor(
+  ctx: CanvasRenderingContext2D,
+  minX: number,
+  maxX: number,
+  ink: string
+) {
+  const floorY = 26
+  ctx.save()
+  ctx.strokeStyle = ink
+  ctx.globalAlpha = 0.2
+  ctx.lineWidth = 3
+  ctx.setLineDash([12, 12])
   ctx.beginPath()
-  ctx.moveTo(0, -r * 0.72)
-  ctx.quadraticCurveTo(r * 0.08, -r * 1.05, r * 0.22, -r * 1.12)
+  ctx.moveTo(minX - 60, floorY)
+  ctx.lineTo(maxX + 130, floorY)
   ctx.stroke()
+  ctx.setLineDash([])
+
+  // Small wooden mandi crate on the right
+  const cx = maxX + 42
+  const cw = 68
+  const ch = 46
+  const cy = floorY - ch
+  ctx.globalAlpha = 0.55
+  ctx.lineWidth = 4
+  ctx.strokeStyle = "#b45309"
+  ctx.strokeRect(cx, cy, cw, ch)
+  ctx.beginPath()
+  ctx.moveTo(cx, cy + 15)
+  ctx.lineTo(cx + cw, cy + 15)
+  ctx.moveTo(cx, cy + 30)
+  ctx.lineTo(cx + cw, cy + 30)
+  ctx.stroke()
+
+  // Tiny produce peeking out of the crate
+  ctx.globalAlpha = 0.85
+  ctx.fillStyle = "#ef4444"
+  ctx.beginPath()
+  ctx.arc(cx + 20, cy - 3, 9, Math.PI, 0)
+  ctx.fill()
+  ctx.fillStyle = "#22c55e"
+  ctx.beginPath()
+  ctx.arc(cx + 38, cy - 4, 10, Math.PI, 0)
+  ctx.fill()
+  ctx.fillStyle = "#f59e0b"
+  ctx.beginPath()
+  ctx.arc(cx + 52, cy - 2, 8, Math.PI, 0)
+  ctx.fill()
 
   ctx.restore()
 }
@@ -571,9 +699,9 @@ const DEFAULT_SOCIALS: RallyLink[] = [
 const CSS =
   ".rwf-root{position:relative;width:100%;isolation:isolate;overflow:hidden;container-type:inline-size;display:flex;flex-direction:column;justify-content:space-between;background:var(--background);color:var(--foreground);border-top:1px solid var(--border);font-family:inherit;-webkit-tap-highlight-color:transparent}" +
   ".rwf-canvas{position:absolute;left:0;top:0;width:100%;height:100%;display:block;pointer-events:none;z-index:0}" +
-  ".rwf-top{position:relative;z-index:1;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;padding:clamp(20px,2.2cqw,40px) clamp(16px,2.4cqw,40px);row-gap:20px}" +
-  ".rwf-intro{display:flex;flex-direction:column;gap:clamp(10px,1cqw,18px);min-width:0}" +
-  ".rwf-h{margin:0;font-size:clamp(19px,1.62cqw,30px);line-height:1.22;font-weight:500;letter-spacing:-0.015em}" +
+  ".rwf-top{position:relative;z-index:1;display:grid;grid-template-columns:2fr 1fr 1fr 1fr;padding:18px clamp(16px,2.4cqw,40px) 8px;row-gap:14px}" +
+  ".rwf-intro{display:flex;flex-direction:column;gap:8px;min-width:0}" +
+  ".rwf-h{margin:0;font-size:clamp(17px,1.45cqw,24px);line-height:1.2;font-weight:500;letter-spacing:-0.015em}" +
   ".rwf-h span{display:block}" +
   ".rwf-sub{color:var(--muted-foreground)}" +
   ".rwf-form{display:flex;align-items:center;width:min(100%,max(260px,23cqw));height:clamp(36px,2.4cqw,44px);border-radius:999px;background:color-mix(in srgb,var(--foreground) 7%,transparent);padding:0 4px 0 14px;box-sizing:border-box}" +
@@ -583,7 +711,7 @@ const CSS =
   ".rwf-send:focus-visible,.rwf-a:focus-visible,.rwf-input:focus-visible{outline:2px solid var(--primary);outline-offset:2px}" +
   ".rwf-col{display:flex;flex-direction:column;gap:4px;min-width:0;font-size:clamp(12px,0.78cqw,14px);line-height:1.4}" +
   ".rwf-col+.rwf-col{padding-left:2px}" +
-  ".rwf-gap{height:clamp(10px,0.9cqw,16px)}" +
+  ".rwf-gap{height:6px}" +
   ".rwf-a{color:inherit;text-decoration:none;width:max-content;max-width:100%;overflow-wrap:anywhere;border-radius:2px}" +
   ".rwf-a:hover{text-decoration:underline;text-underline-offset:2px}" +
   ".rwf-m{color:var(--muted-foreground)}" +
@@ -623,11 +751,12 @@ export default function RallyWordmarkFooter({
   legalLinks = DEFAULT_LEGAL,
   socials = DEFAULT_SOCIALS,
   copyright = ["© 2026 AgriTwin", "Decision-support projections"],
-  hint = "Keep the tomato up · tap it",
+  hint,
+  crop = "Tomato",
   ballColor = "#e2321b",
   autoPlay = true,
   onSubscribe,
-  height = "78svh",
+  height = "460px",
   className,
   style,
 }: RallyWordmarkFooterProps) {
@@ -670,8 +799,8 @@ export default function RallyWordmarkFooter({
       const barH = barRef.current ? barRef.current.getBoundingClientRect().height : 0
       const inkW = extent.maxX - extent.minX
       const inkH = extent.maxY - extent.minY
-      const bottom = Math.max(barH + 18, W * 0.025)
-      const room = H - topBottom - bottom - Math.max(24, W * 0.03)
+      const bottom = Math.max(barH + 10, 20)
+      const room = Math.max(180, H - topBottom - bottom - 8)
       const s = Math.max(0.05, Math.min((W * 0.9) / inkW, room / inkH))
       const ox = (W - inkW * s) / 2 - extent.minX * s
       const oy = H - bottom - extent.maxY * s
@@ -688,11 +817,15 @@ export default function RallyWordmarkFooter({
     }
     readInk()
 
+    const cropRef = { current: crop }
+    cropRef.current = crop
+
     const draw = () => {
       const { s, ox, oy } = viewRef.current
       ctx.setTransform(1, 0, 0, 1, 0, 0)
       ctx.clearRect(0, 0, canvas.width, canvas.height)
       ctx.setTransform(dpr * s, 0, 0, dpr * s, dpr * ox, dpr * oy)
+      drawMandiFloor(ctx, extent.minX, extent.maxX, ink)
       ctx.lineCap = "round"
       ctx.lineJoin = "round"
       ctx.lineWidth = STROKE
@@ -713,7 +846,7 @@ export default function RallyWordmarkFooter({
       if (world.alive) {
         ctx.globalAlpha = world.fade
         const tilt = Math.max(-0.45, Math.min(0.45, world.bvx * 0.0008))
-        drawTomato(ctx, world.bx, world.by, BALL_R, ballColor, tilt)
+        drawProduce(ctx, world.bx, world.by, BALL_R, crop, ballColor, tilt)
         ctx.globalAlpha = 1
       }
     }
@@ -800,7 +933,7 @@ export default function RallyWordmarkFooter({
       root.removeEventListener("pointermove", onMove)
       root.removeEventListener("rally-tap", onKeyTap)
     }
-  }, [word, ballColor, autoPlay])
+  }, [word, crop, ballColor, autoPlay])
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -835,11 +968,32 @@ export default function RallyWordmarkFooter({
               aria-label="Email address"
               placeholder={sent ? "Subscribed to mandi alerts" : "Your email for mandi alerts"}
             />
-            <button className="rwf-send" type="submit" aria-label="Subscribe">
-              <svg width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
-                <path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+            <ChromaticButton
+              type="submit"
+              aria-label="Subscribe"
+              color="#b126ff"
+              colorMode="spectrum"
+              speed={0.7}
+              paused={false}
+              phase={0}
+              feather={100}
+              projectionScale={174.7}
+              intensity={1.4}
+              grain={0.105}
+              seed={7}
+              borderRadius={50}
+              hoverEffect="brighten"
+              entrance="blur-up"
+              entranceSpeed={1}
+              entranceBlur={10}
+              entranceDistance={20}
+              entranceScale={0.65}
+              className="!h-[34px] !min-h-[34px] !w-[34px] !min-w-[34px] shrink-0 !p-0"
+            >
+              <svg width="13" height="13" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+                <path d="M2 6h8M6.5 2.5 10 6l-3.5 3.5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-            </button>
+            </ChromaticButton>
           </form>
         </div>
         <div className="rwf-col rwf-contact">
@@ -880,7 +1034,7 @@ export default function RallyWordmarkFooter({
         </div>
       </div>
       <div ref={barRef} className="rwf-bar">
-        <span>{hint}</span>
+        <span>{hint ?? `Keep the ${crop.toLowerCase()} up · tap it`}</span>
         <span>
           Score <b>{score}</b>
         </span>
@@ -893,7 +1047,7 @@ export default function RallyWordmarkFooter({
         className="rwf-sr"
         onClick={() => rootRef.current && rootRef.current.dispatchEvent(new Event("rally-tap"))}
       >
-        Tap the tomato
+        Tap the {crop.toLowerCase()}
       </button>
     </footer>
   )

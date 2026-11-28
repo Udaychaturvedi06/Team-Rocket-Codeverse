@@ -26,7 +26,7 @@ export function PoolingPanel({ pooling }: PoolingPanelProps) {
       : 0;
 
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">
+    <div className="glass-surface rounded-2xl border border-[var(--border)]/80 p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="flex items-center gap-2 text-base font-bold sm:text-lg">
@@ -46,7 +46,7 @@ export function PoolingPanel({ pooling }: PoolingPanelProps) {
 
       {/* Truck Fill & Solo vs Pooled Cost Bars */}
       <div className="mt-4 grid gap-4 md:grid-cols-2">
-        <div className="rounded-xl bg-[var(--muted)] p-3.5">
+        <div className="glass-inset rounded-xl p-3.5">
           <div className="flex items-center justify-between text-xs font-semibold">
             <span className="flex items-center gap-1.5">
               <Truck className="h-4 w-4 text-[var(--primary)]" />
@@ -65,7 +65,7 @@ export function PoolingPanel({ pooling }: PoolingPanelProps) {
           </div>
         </div>
 
-        <div className="rounded-xl bg-[var(--muted)] p-3.5 text-xs">
+        <div className="glass-inset rounded-xl p-3.5 text-xs">
           <p className="font-semibold">Your Transport Cost: Solo vs. Pooled</p>
           <div className="mt-2 space-y-1.5">
             <div className="flex items-center gap-2">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import L from "leaflet";
 import {
   MapContainer,
@@ -52,8 +52,15 @@ function FitBounds({ origin, mandis }: { origin: LatLng; mandis: MandiResult[] }
 }
 
 export function MandiMap({ origin, mandis, winnerMandiName }: MandiMapProps) {
+  const [mounted, setMounted] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    return () => setMounted(false);
+  }, []);
+
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm">
+    <div className="glass-surface rounded-2xl border border-[var(--border)]/80 p-4">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-sm font-bold">
           <MapPin className="h-4 w-4 text-[var(--primary)]" />
@@ -73,12 +80,13 @@ export function MandiMap({ origin, mandis, winnerMandiName }: MandiMapProps) {
       </div>
 
       <div className="h-80 w-full overflow-hidden rounded-xl border border-[var(--border)]">
-        <MapContainer
-          center={[origin.lat, origin.lng]}
-          zoom={8}
-          scrollWheelZoom={false}
-          className="h-full w-full z-0"
-        >
+        {mounted ? (
+          <MapContainer
+            center={[origin.lat, origin.lng]}
+            zoom={8}
+            scrollWheelZoom={false}
+            className="h-full w-full z-0"
+          >
           <TileLayer
             attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
             url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -136,7 +144,12 @@ export function MandiMap({ origin, mandis, winnerMandiName }: MandiMapProps) {
               </div>
             );
           })}
-        </MapContainer>
+          </MapContainer>
+        ) : (
+          <div className="flex h-full w-full items-center justify-center text-xs text-[var(--muted-foreground)]">
+            Loading interactive mandi map...
+          </div>
+        )}
       </div>
     </div>
   );

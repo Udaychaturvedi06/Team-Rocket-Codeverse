@@ -74,10 +74,10 @@ export function MandiCard({ mandi, isWinner }: MandiCardProps) {
 
   return (
     <div
-      className={`rounded-2xl border p-5 shadow-sm transition ${
+      className={`glass-surface rounded-2xl border p-5 transition ${
         isWinner
-          ? "border-[var(--primary)] bg-[var(--card)] ring-1 ring-[var(--primary)]/40"
-          : "border-[var(--border)] bg-[var(--card)] hover:border-[var(--muted-foreground)]/40"
+          ? "border-[var(--primary)]/80 ring-1 ring-[var(--primary)]/35"
+          : "border-[var(--border)]/80 hover:border-[var(--muted-foreground)]/40"
       }`}
     >
       {/* Header */}
@@ -116,7 +116,7 @@ export function MandiCard({ mandi, isWinner }: MandiCardProps) {
       </div>
 
       {/* Key Metrics Strip */}
-      <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-[var(--muted)] p-3 text-xs">
+      <div className="glass-inset mt-4 grid grid-cols-3 gap-2 rounded-xl p-3 text-xs">
         <div>
           <span className="flex items-center gap-1 text-[var(--muted-foreground)]">
             <TrendingUp className="h-3.5 w-3.5 text-emerald-500" /> Listed

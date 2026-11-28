@@ -6,7 +6,7 @@
    the mandi confirmation comes back. Adapted from 21st.dev Reachable hero. */
 import { useEffect, useRef } from "react";
 import { animate, stagger } from "motion";
-import { ArrowDown, Flame, Leaf } from "lucide-react";
+import { ArrowDown, Flame, Leaf, Sprout } from "lucide-react";
 
 const ASSET = (id: string) =>
   `https://wbarljqnwyapytycfglm.supabase.co/storage/v1/object/public/canvas_assets/c5b084d7-d978-4942-8775-19c92226e9c1/${id}.svg`;
@@ -93,7 +93,7 @@ const CSS = `
 .rch{--base:#f5f9f4;--c1:#b5d98c;--c2:#8cc5a6;--c3:#fde68a;--c4:#eef5e2;--ac:31,111,61;--route2:#16522d;--tint:#e6f1eb;--rline:#cfe4d8;--route:rgb(var(--ac));--panel:#ffffff;--ink:#142216;--ink2:#364a39;--muted:#546958;--dome:rgba(255,255,255,0.92);--stall-bg:rgba(255,255,255,0.72);--stall-bd:rgba(20,34,22,0.08)}
 .dark .rch{--base:#080e0a;--c1:#14532d;--c2:#065f46;--c3:#92400e;--c4:#1a2e1f;--ac:34,197,94;--route2:#4ade80;--tint:#132a1b;--rline:rgba(34,197,94,0.28);--route:rgb(var(--ac));--panel:#101a13;--ink:#f4f7f2;--ink2:#c5d6c8;--muted:#96ad9b;--dome:rgba(16,26,19,0.75);--stall-bg:rgba(16,26,19,0.78);--stall-bd:rgba(255,255,255,0.08)}
 .rch,.rch *{box-sizing:border-box}
-.rch{position:relative;width:100%;height:860px;min-height:820px;overflow:hidden;background:var(--base);color:var(--ink);font-family:var(--font-sans),Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.rch{position:relative;width:100%;display:flex;flex-direction:column;justify-content:space-between;min-height:clamp(600px,calc(100svh - 64px),840px);overflow:hidden;background:var(--base);color:var(--ink);font-family:var(--font-sans),Inter,ui-sans-serif,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .rch .bg{position:absolute;inset:0;overflow:hidden;background:var(--base)}
 .rch .bg i{position:absolute;border-radius:50%;filter:blur(80px);opacity:.22;will-change:transform}
 .rch .b1{left:-14%;top:46%;width:58%;height:84%;background:var(--c1);animation:rch-d1 24s ease-in-out infinite alternate}
@@ -106,10 +106,10 @@ const CSS = `
 @keyframes rch-d2{to{transform:translate(-8%,-5%) scale(1.1)}}
 @keyframes rch-d3{to{transform:translate(-7%,6%) scale(1.06)}}
 .rch .fx{position:absolute;z-index:4;left:0;top:0;width:100%;height:100%;pointer-events:none}
-.rch .hero{position:relative;z-index:6;padding-top:46px;text-align:center;padding-left:16px;padding-right:16px}
-.rch .kick{display:inline-flex;align-items:center;gap:10px;font-size:11.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
-.rch .kick i{width:7px;height:7px;border-radius:50%;background:var(--route);box-shadow:0 0 0 4px rgba(var(--ac),.18)}
-.rch h1{margin:14px auto 0;max-width:980px;font-family:"Source Serif 4",ui-serif,Georgia,serif;font-size:clamp(44px,6.2vw,82px);line-height:1.03;letter-spacing:-0.03em;font-weight:500}
+.rch .hero{position:relative;z-index:6;padding-top:clamp(22px,4vh,46px);text-align:center;padding-left:16px;padding-right:16px}
+.rch .kick{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;max-width:100%;font-size:clamp(10px,1.1vw,11.5px);font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.rch .kick i{width:7px;height:7px;flex-shrink:0;border-radius:50%;background:var(--route);box-shadow:0 0 0 4px rgba(var(--ac),.18)}
+.rch h1{margin:clamp(10px,1.5vh,14px) auto 0;max-width:980px;font-family:"Source Serif 4",ui-serif,Georgia,serif;font-size:clamp(32px,5.2vw,78px);line-height:1.04;letter-spacing:-0.03em;font-weight:500}
 .rch h1 .w{display:inline-block}
 .rch h1 em{font-style:italic;color:var(--route)}
 .rch .ph{position:relative;white-space:nowrap}
@@ -117,24 +117,28 @@ const CSS = `
 .rch .ph.hit::after{animation:rch-mark 1.8s cubic-bezier(.5,0,.2,1)}
 .rch .ph.lit::after{transform:none;opacity:1}
 @keyframes rch-mark{0%{transform:scaleX(0);opacity:1}28%{transform:scaleX(1);opacity:1}76%{transform:scaleX(1);opacity:1}100%{transform:scaleX(1);opacity:0}}
-.rch .lead{max-width:720px;margin:18px auto 0;font-size:17px;line-height:1.58;color:var(--muted)}
-.rch .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:24px}
-.rch .beacon{position:absolute;z-index:5;left:50%;top:384px;width:58px;height:58px;margin-left:-29px}
-.rch .btile{width:100%;height:100%;border-radius:18px;background:var(--route);color:#fff;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 6px rgba(255,255,255,.45),0 0 0 7px rgba(var(--ac),.18),0 18px 34px -12px rgba(var(--ac),.7)}
-.dark .rch .btile{color:#051409;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 6px rgba(16,26,19,.65),0 0 0 7px rgba(var(--ac),.22),0 18px 34px -12px rgba(var(--ac),.5)}
-.rch .compose{position:absolute;z-index:6;left:50%;top:454px;pointer-events:none}
-.rch .cen{position:absolute;left:0;top:0;transform:translateX(-50%);width:max-content}
-.rch .cbox{display:flex;align-items:center;gap:8px;height:30px;padding:0 13px 0 5px;border-radius:999px;background:var(--panel);border:1px solid var(--stall-bd);box-shadow:0 14px 30px -14px rgba(0,0,0,.35);font-size:12.5px;color:var(--ink);white-space:nowrap;transform:scale(0);transform-origin:50% 0}
-.rch .cbox .lab{height:20px;padding:0 8px;border-radius:999px;background:var(--tint);color:var(--route2);font:600 11px/20px var(--font-mono),ui-monospace,monospace}
-.rch .caret{width:1.5px;height:14px;margin-left:-4px;background:var(--route);animation:rch-blink 1s steps(1) infinite}
+.rch .lead{max-width:720px;margin:clamp(10px,1.8vh,18px) auto 0;font-size:clamp(14px,1.4vw,17px);line-height:1.55;color:var(--muted)}
+.rch .ctas{display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px;margin-top:clamp(14px,2.2vh,24px)}
+.rch .hub-row{position:relative;z-index:6;display:flex;flex-direction:column;align-items:center;margin-top:clamp(16px,2.6vh,28px);pointer-events:none}
+.rch .beacon{position:relative;z-index:5;width:clamp(46px,4.5vw,58px);height:clamp(46px,4.5vw,58px)}
+.rch .btile{width:100%;height:100%;border-radius:16px;background:var(--route);color:#fff;display:grid;place-items:center;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 0 0 5px rgba(255,255,255,.45),0 0 0 6px rgba(var(--ac),.18),0 18px 34px -12px rgba(var(--ac),.7)}
+.dark .rch .btile{color:#051409;box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 0 0 5px rgba(16,26,19,.65),0 0 0 6px rgba(var(--ac),.22),0 18px 34px -12px rgba(var(--ac),.5)}
+.rch .compose{position:relative;z-index:6;margin-top:10px;height:30px;width:100%;pointer-events:none}
+.rch .cen{position:absolute;left:50%;top:0;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 24px)}
+.rch .cbox{display:flex;align-items:center;gap:8px;max-width:calc(100vw - 24px);height:30px;padding:0 13px 0 5px;border-radius:999px;background:rgba(255,255,255,.68);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.75);box-shadow:0 14px 30px -14px rgba(0,0,0,.28),inset 0 1px 0 rgba(255,255,255,.8);font-size:12.5px;color:var(--ink);white-space:nowrap;overflow:hidden;transform:scale(0);transform-origin:50% 0}
+.rch .cbox .txt{overflow:hidden;text-overflow:ellipsis}
+.dark .rch .cbox{background:rgba(16,26,19,.66);border-color:rgba(255,255,255,.18);box-shadow:0 14px 30px -14px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.15)}
+.rch .cbox .lab{flex-shrink:0;height:20px;padding:0 8px;border-radius:999px;background:var(--tint);color:var(--route2);font:600 11px/20px var(--font-mono),ui-monospace,monospace}
+.rch .caret{flex-shrink:0;width:1.5px;height:14px;margin-left:-4px;background:var(--route);animation:rch-blink 1s steps(1) infinite}
 @keyframes rch-blink{50%{opacity:0}}
-.rch .stalls{position:absolute;z-index:1;left:0;right:0;top:510px;height:120px;display:flex;justify-content:space-around;align-items:flex-end;padding:0 4%;pointer-events:none;opacity:.85}
-.rch .stall{width:170px;display:flex;flex-direction:column;align-items:center}
-.rch .awning{width:100%;height:18px;border-radius:6px 6px 2px 2px;background:repeating-linear-gradient(90deg,rgba(var(--ac),.75) 0 14px,rgba(245,158,11,.75) 14px 28px);box-shadow:0 4px 10px rgba(0,0,0,.08)}
-.rch .stall-body{width:92%;height:42px;background:var(--stall-bg);border:1px solid var(--stall-bd);border-top:none;border-radius:0 0 8px 8px;display:flex;align-items:center;justify-content:center;gap:8px;padding:0 8px}
-.rch .crate{display:flex;gap:3px;align-items:center;padding:3px 6px;border-radius:5px;background:rgba(var(--ac),.12);font-size:10px;font-weight:700;color:var(--ink2)}
-.rch .v-dot{width:7px;height:7px;border-radius:50%}
-.rch .crowd{position:absolute;z-index:2;left:0;right:0;top:505px;height:355px;pointer-events:none}
+.rch .stage{position:relative;width:100%;height:clamp(220px,33vh,335px);margin-top:4px;flex-shrink:0}
+.rch .stalls{position:absolute;z-index:1;left:0;right:0;top:0;height:68px;display:flex;justify-content:space-around;align-items:flex-end;gap:8px;padding:0 3%;pointer-events:none;opacity:.88}
+.rch .stall{width:min(170px,22%);min-width:0;display:flex;flex-direction:column;align-items:center}
+.rch .awning{width:100%;height:16px;border-radius:6px 6px 2px 2px;background:repeating-linear-gradient(90deg,rgba(var(--ac),.75) 0 14px,rgba(245,158,11,.75) 14px 28px);box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.rch .stall-body{width:92%;height:40px;background:var(--stall-bg);border:1px solid var(--stall-bd);border-top:none;border-radius:0 0 8px 8px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 6px;overflow:hidden}
+.rch .crate{display:flex;gap:3px;align-items:center;padding:3px 6px;border-radius:5px;background:rgba(var(--ac),.12);font-size:10px;font-weight:700;color:var(--ink2);white-space:nowrap}
+.rch .v-dot{width:7px;height:7px;flex-shrink:0;border-radius:50%}
+.rch .crowd{position:absolute;z-index:2;left:0;right:0;top:24px;bottom:0;pointer-events:none}
 .rch .pw{position:absolute;left:0}
 .rch .pe{width:100%;height:100%;will-change:transform;transform-origin:50% 88%}
 .rch .hp{position:relative;width:100%;height:100%}
@@ -145,7 +149,8 @@ const CSS = `
 .rch .pw.done .ok{transform:scale(1)}
 .rch .tip{position:absolute;z-index:5;left:0;top:0;pointer-events:none;will-change:transform}
 .rch .tip .cen{top:auto;bottom:0}
-.rch .tbox{position:relative;display:flex;align-items:center;gap:8px;height:36px;padding:0 13px 0 7px;border-radius:12px;background:var(--panel);border:1px solid var(--stall-bd);box-shadow:0 18px 40px -16px rgba(0,0,0,.38),0 2px 6px -2px rgba(0,0,0,.15);font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;transform:scale(0);transform-origin:50% 100%}
+.rch .tbox{position:relative;display:flex;align-items:center;gap:8px;height:36px;padding:0 13px 0 7px;border-radius:12px;background:rgba(255,255,255,.72);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);border:1px solid rgba(255,255,255,.78);box-shadow:0 18px 40px -16px rgba(0,0,0,.32),0 2px 6px -2px rgba(0,0,0,.12),inset 0 1px 0 rgba(255,255,255,.85);font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;transform:scale(0);transform-origin:50% 100%}
+.dark .rch .tbox{background:rgba(16,26,19,.7);border-color:rgba(255,255,255,.18);box-shadow:0 18px 40px -16px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.16)}
 .rch .tbox::after{content:"";position:absolute;left:50%;bottom:-5px;width:9px;height:9px;margin-left:-5px;background:var(--panel);border-right:1px solid var(--stall-bd);border-bottom:1px solid var(--stall-bd);transform:rotate(45deg)}
 .rch .tbox.reply{font-weight:500}
 .rch .tg{display:inline-flex;align-items:center;height:22px;padding:0 7px;border-radius:6px;font-size:11.5px;font-weight:600}
@@ -155,6 +160,15 @@ const CSS = `
 .dark .rch .tg.caution{color:#fcd34d;background:rgba(245,158,11,0.18)}
 .dark .rch .tg.route{color:#4ade80;background:rgba(34,197,94,0.18)}
 .dark .rch .tg.plain{color:#d1d5db;background:rgba(255,255,255,0.1)}
+@media (max-width:640px){
+  .rch{min-height:600px}
+  .rch .stall{width:44%;max-width:155px}
+  .rch .stall:nth-child(n+3){display:none}
+  .rch .cbox{font-size:11px;padding:0 10px 0 5px;gap:6px}
+  .rch .cbox .lab{font-size:10px;padding:0 6px}
+  .rch .tbox{height:auto;min-height:30px;padding:5px 10px 5px 6px;font-size:11px;max-width:calc(100vw - 28px);white-space:normal;line-height:1.25;text-align:left}
+  .rch .tg{flex-shrink:0;height:20px;font-size:10.5px}
+}
 @media (prefers-reduced-motion:reduce){.rch *{animation:none!important;transition:none!important}}
 `;
 
@@ -201,14 +215,37 @@ export function SabziMandiCrowdHero({
     const fx = $(".fx") as HTMLCanvasElement;
     const g = fx.getContext("2d")!;
     const dpr = Math.min(devicePixelRatio || 1, 2);
+    const btile = $(".btile");
+    const crowd = $(".crowd");
     let W = root.clientWidth;
     let H = root.clientHeight;
+    let BX = W / 2;
+    let BY = 380;
+    let TOP = 460;
+    let BH = 300;
+    const crowdScale = () => Math.min(1, Math.max(0.56, W / 960));
+
+    const P: any[] = [];
     const size = () => {
+      const rr = root.getBoundingClientRect();
       W = root.clientWidth;
       H = root.clientHeight;
       fx.width = W * dpr;
       fx.height = H * dpr;
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const br = btile.getBoundingClientRect();
+      const cr = crowd.getBoundingClientRect();
+      BX = br.left - rr.left + br.width / 2;
+      BY = br.top - rr.top + br.height / 2;
+      TOP = cr.top - rr.top;
+      BH = cr.height || 280;
+      const sc = crowdScale();
+      for (const p of P) {
+        p.w = (140 + (p.t - 31.8) * 2.5) * sc;
+        p.h = p.w * 1.35;
+        p.el.style.width = `${p.w.toFixed(1)}px`;
+        p.el.style.height = `${p.h.toFixed(1)}px`;
+      }
     };
     size();
     const ro = new ResizeObserver(size);
@@ -216,12 +253,7 @@ export function SabziMandiCrowdHero({
 
     const getAC = () =>
       getComputedStyle(root).getPropertyValue("--ac").trim() || "31,111,61";
-    const BY = 413;
-    const TOP = 505;
-    const BH = 355;
 
-    const crowd = $(".crowd");
-    const P: any[] = [];
     crowd.innerHTML = "";
     const fade = (p: any) =>
       `blur(${Math.max(0, (74 - p.t) * 0.04).toFixed(2)}px) contrast(${(
@@ -230,9 +262,9 @@ export function SabziMandiCrowdHero({
       ).toFixed(2)}) brightness(${(1 / (0.72 + 0.14 * p.depth)).toFixed(2)})`;
 
     function place(p: any, anywhere: boolean) {
-      p.t = 31 + rnd() * 54;
-      p.depth = (p.t - 31) / 54;
-      p.w = 140 + (p.t - 31.8) * 2.5;
+      p.t = 34 + rnd() * 52;
+      p.depth = (p.t - 34) / 52;
+      p.w = (140 + (p.t - 31.8) * 2.5) * crowdScale();
       p.h = p.w * 1.35;
       p.dir = rnd() < 0.5 ? 1 : -1;
       p.speed = 108 / (12 + rnd() * 26);
@@ -281,7 +313,6 @@ export function SabziMandiCrowdHero({
       return { tip, box: tip.querySelector(".tbox"), p: null };
     });
 
-    const btile = $(".btile");
     const cbox = $(".cbox");
     const clab = $(".cbox .lab");
     const ctxt = $(".cbox .txt");
@@ -348,16 +379,18 @@ export function SabziMandiCrowdHero({
     function pick() {
       const act = S.filter((s) => s.p).map((s) => s.p.px);
       const cx = W / 2;
+      const minCenter = Math.min(115, W * 0.14);
+      const minPeer = Math.min(360, W * 0.42);
       const ok = (p: any) => {
-        if (p.state !== "walk" || p.reached || p.t < 47) return false;
+        if (p.state !== "walk" || p.reached || p.t < 46) return false;
         const f = p.px + ((p.dir * p.speed) / 100) * W * 2.4;
         return (
-          p.px > W * 0.13 &&
-          p.px < W * 0.87 &&
-          f > W * 0.1 &&
-          f < W * 0.9 &&
-          Math.abs(p.px - cx) > 120 &&
-          act.every((a) => Math.abs(a - p.px) > 380)
+          p.px > W * 0.12 &&
+          p.px < W * 0.88 &&
+          f > W * 0.08 &&
+          f < W * 0.92 &&
+          Math.abs(p.px - cx) > minCenter &&
+          act.every((a) => Math.abs(a - p.px) > minPeer)
         );
       };
       let c = P.filter(ok);
@@ -442,7 +475,7 @@ export function SabziMandiCrowdHero({
       const COL = `rgb(${AC})`;
       const al = (o: number) => `rgba(${AC},${o})`;
       const p = s.p;
-      const P0 = [W / 2, BY];
+      const P0 = [BX, BY];
       const P1 = [
         (P0[0] + hx) / 2,
         Math.min(BY, hy) - (26 + Math.abs(hx - P0[0]) * 0.07),
@@ -672,11 +705,12 @@ export function SabziMandiCrowdHero({
               o.p &&
               o.t0 < s.t0 &&
               Math.abs(o.hx - hx) < 350 &&
-              Math.abs(o.ty - s.ty) < 46
+              Math.abs(o.ty - s.ty) < 58
             )
-              lift = -46;
+              lift = W <= 640 ? -62 : -46;
           s.ly += (lift - s.ly) * Math.min(1, dt * 8);
-          s.tip.style.transform = `translate(${hx.toFixed(1)}px,${(
+          const tipX = W <= 640 ? W / 2 : Math.max(185, Math.min(W - 185, hx));
+          s.tip.style.transform = `translate(${tipX.toFixed(1)}px,${(
             s.ty + s.ly
           ).toFixed(1)}px)`;
           drawReach(s, a, now, hx, hy);
@@ -797,10 +831,32 @@ export function SabziMandiCrowdHero({
         <div className="ctas">
           <a
             href="#simulator"
-            className="inline-flex h-12 items-center gap-2 rounded-xl bg-[var(--primary)] px-6 text-sm font-bold text-[var(--primary-foreground)] shadow-md transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
+            className="group relative inline-flex h-12 items-center gap-2.5 overflow-hidden rounded-2xl border border-amber-300/45 bg-gradient-to-b from-[#1e7a42] via-[#166534] to-[#114d28] pl-2.5 pr-5 text-sm font-bold text-[#f7fceb] shadow-[0_4px_0_#0b351b,0_14px_26px_-10px_rgba(22,101,52,0.55)] transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_6px_0_#0b351b,0_18px_30px_-10px_rgba(22,101,52,0.65)] active:translate-y-[3px] active:shadow-[0_1px_0_#0b351b] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
           >
-            Launch Mandi Simulator
-            <ArrowDown className="h-4 w-4" />
+            {/* Subtle plowed-furrow field lines */}
+            <svg
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 h-full w-full opacity-15"
+              preserveAspectRatio="none"
+              viewBox="0 0 240 48"
+            >
+              <path
+                d="M0 36 Q60 30 120 36 T240 36 M0 43 Q60 37 120 43 T240 43"
+                fill="none"
+                stroke="#fde68a"
+                strokeWidth="1.2"
+              />
+            </svg>
+            {/* Morning sunlight sheen */}
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-amber-200/25 to-transparent transition-transform duration-700 group-hover:translate-x-[320%]"
+            />
+            <span className="relative flex h-8 w-8 items-center justify-center rounded-xl border border-amber-300/40 bg-amber-400/20 text-amber-200 shadow-inner transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-105">
+              <Sprout className="h-4 w-4" />
+            </span>
+            <span className="relative tracking-tight">Launch Mandi Simulator</span>
+            <ArrowDown className="relative h-4 w-4 text-amber-200 transition-transform duration-300 group-hover:translate-y-0.5" />
           </a>
 
           <button
@@ -814,45 +870,46 @@ export function SabziMandiCrowdHero({
         </div>
       </div>
 
-      {/* Sabzi Mandi Stalls Backdrop */}
-      <div className="stalls" aria-hidden="true">
-        {MANDI_STALLS.map((stall) => (
-          <div key={stall.label} className="stall">
-            <div className="awning" />
-            <div className="stall-body">
-              <div className="crate">
-                <span className="v-dot" style={{ background: stall.color }} />
-                <span>{stall.label}</span>
-              </div>
-              <span className="font-mono-tabular text-[9.5px] text-[var(--muted-foreground)]">
-                {stall.sub}
-              </span>
+      {/* Center AgriTwin Hub Beacon + Live Compose Pill */}
+      <div className="hub-row" aria-hidden="true">
+        <div className="beacon">
+          <div className="btile">
+            <Leaf className="h-6 w-6 sm:h-7 sm:w-7" />
+          </div>
+        </div>
+        <div className="compose">
+          <div className="cen">
+            <div className="cbox">
+              <span className="lab" />
+              <span className="txt" />
+              <i className="caret" />
             </div>
           </div>
-        ))}
+        </div>
       </div>
 
-      {/* Walking Sabzi Mandi Crowd */}
-      <div className="crowd" aria-hidden="true" />
+      {/* Sabzi Mandi Stalls Backdrop & Walking Crowd Stage */}
+      <div className="stage" aria-hidden="true">
+        <div className="stalls">
+          {MANDI_STALLS.map((stall) => (
+            <div key={stall.label} className="stall">
+              <div className="awning" />
+              <div className="stall-body">
+                <div className="crate">
+                  <span className="v-dot" style={{ background: stall.color }} />
+                  <span>{stall.label}</span>
+                </div>
+                <span className="hidden font-mono-tabular text-[9.5px] text-[var(--muted-foreground)] sm:inline">
+                  {stall.sub}
+                </span>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="crowd" />
+      </div>
       <canvas className="fx" aria-hidden="true" />
-
-      {/* Center AgriTwin Hub Beacon */}
-      <div className="beacon" aria-hidden="true">
-        <div className="btile">
-          <Leaf className="h-7 w-7" />
-        </div>
-      </div>
-
-      {/* Live Compose Pill */}
-      <div className="compose" aria-hidden="true">
-        <div className="cen">
-          <div className="cbox">
-            <span className="lab" />
-            <span className="txt" />
-            <i className="caret" />
-          </div>
-        </div>
-      </div>
     </section>
   );
 }
