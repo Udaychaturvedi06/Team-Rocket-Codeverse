@@ -2,14 +2,22 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
-import type { CompareRequest, CompareResponse } from "@/lib/types";
+import Link from "next/link";
+import {
+  SUPPORTED_CROPS,
+  type CompareRequest,
+  type CompareResponse,
+  type CropName,
+} from "@/lib/types";
 import { DEFAULT_DEMO_ORIGINS } from "@/lib/config";
+import { UI_TEXT, type Lang } from "@/lib/i18n";
 import { SabziMandiCrowdHero } from "@/components/ui/sabzi-mandi-crowd-hero";
 import { ScrollStory } from "@/components/ScrollStory";
 import { FarmerForm } from "@/components/FarmerForm";
 import { MandiCard } from "@/components/MandiCard";
 import { WinnerCard } from "@/components/WinnerCard";
 import { WhatIfSlider } from "@/components/WhatIfSlider";
+import { SpoilageCurveChart } from "@/components/SpoilageCurveChart";
 import { PoolingPanel } from "@/components/PoolingPanel";
 import { AssumptionsModal } from "@/components/AssumptionsModal";
 import { FlightWidget } from "@/components/ui/glow-widgets";
@@ -45,6 +53,8 @@ export default function HomePage() {
     tempOffsetC: 0,
   });
 
+  const [lang, setLang] = useState<Lang>("en");
+  const t = UI_TEXT[lang];
   const [data, setData] = useState<CompareResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -61,12 +71,13 @@ export default function HomePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      const json = await res.json();
       if (!res.ok) {
-        throw new Error(`Compare failed (${res.status})`);
+        throw new Error(json?.error || `Compare failed (${res.status})`);
       }
-      const json: CompareResponse = await res.json();
-      setData(json);
+      setData(json as CompareResponse);
     } catch (err) {
+      setData(null);
       setError(err instanceof Error ? err.message : "Failed to load mandi comparison");
     } finally {
       setLoading(false);
@@ -74,6 +85,17 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const cropParam = params.get("crop");
+    if (
+      cropParam &&
+      (SUPPORTED_CROPS as readonly string[]).includes(cropParam)
+    ) {
+      const next = { ...request, crop: cropParam as CropName };
+      setRequest(next);
+      void runCompare(next);
+      return;
+    }
     void runCompare(request);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -109,10 +131,10 @@ export default function HomePage() {
 
           <nav
             aria-label="Primary sections"
-            className="hidden items-center gap-7 text-xs font-medium text-[var(--muted-foreground)] md:flex"
+            className="hidden items-center gap-6 text-xs font-medium text-[var(--muted-foreground)] md:flex"
           >
-            <a href="#engine" className="transition hover:text-[var(--foreground)]">
-              Spoilage Engine
+            <a href="#about" className="transition hover:text-[var(--foreground)]">
+              {t.navAbout}
             </a>
             <a
               href="#simulator"
@@ -135,9 +157,29 @@ export default function HomePage() {
             >
               Transport Pool
             </a>
+            <Link
+              href="/crop-advisor"
+              className="rounded-full bg-[var(--secondary)] px-2.5 py-1 font-semibold text-[var(--primary)] transition hover:opacity-85"
+            >
+              CropAdvisor
+            </Link>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-4">
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <button
+              type="button"
+              onClick={() => setLang((prev) => (prev === "en" ? "hi" : "en"))}
+              aria-label="Toggle language"
+              className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-full bg-[#e7efe2] px-3 text-xs font-bold text-[#142216] shadow-[4px_4px_10px_#c4d1bd,-4px_-4px_10px_#ffffff] transition hover:scale-[1.02] active:scale-[0.97] dark:bg-[#132017] dark:text-[#eef5ee] dark:shadow-[4px_4px_10px_#070d09,-4px_-4px_10px_#1f3325] sm:h-11"
+            >
+              <span className={lang === "en" ? "text-[var(--primary)]" : "opacity-60"}>
+                EN
+              </span>
+              <span className="opacity-40">|</span>
+              <span className={lang === "hi" ? "text-[var(--primary)]" : "opacity-60"}>
+                हिंदी
+              </span>
+            </button>
             {data && <AssumptionsModal assumptions={data.assumptions} />}
             <ThemeToggle />
           </div>
@@ -149,9 +191,10 @@ export default function HomePage() {
         onQuickHeatwave={handleQuickHeatwave}
         winnerName={data?.winner.mandiName}
         extraVsNearest={data?.winner.extraVsNearest}
+        lang={lang}
       />
 
-      <ScrollStory />
+      <ScrollStory lang={lang} />
 
       {/* Live Interactive Decision Workspace */}
       <div className="relative overflow-hidden">
@@ -177,7 +220,7 @@ export default function HomePage() {
                 Live Mandi Decision Simulator
               </h2>
               <p className="mt-1.5 text-sm text-[var(--muted-foreground)]">
-                Compare net realization across Madhya Pradesh mandis after Q10 spoilage and freight.
+                {t.subtitle} · Compare net realization across Indian mandis after Q10 spoilage and freight.
               </p>
             </div>
             {loading && (
@@ -191,8 +234,9 @@ export default function HomePage() {
             <FarmerForm
               value={request}
               onChange={setRequest}
-              onSubmit={() => void runCompare(request)}
+              onSubmit={(override) => void runCompare(override ?? request)}
               loading={loading}
+              lang={lang}
             />
 
             {error && (
@@ -212,6 +256,11 @@ export default function HomePage() {
                         .slice()
                         .reverse()
                         .map((m) => m.mandiName.split(" ")[0])}
+                      lang={lang}
+                      crop={request.crop}
+                      quantityKg={request.quantityKg}
+                      bestNetEarnings={data.results[0]?.netEarnings ?? 0}
+                      poolingSavings={data.pooling.userSavings}
                     />
                   </div>
                   <div className="lg:col-span-5">
@@ -223,9 +272,21 @@ export default function HomePage() {
                           : 26.3
                       }
                       onChange={handleTempOffsetChange}
+                      lang={lang}
                     />
                   </div>
                 </div>
+
+                {data.results[0] && (
+                  <SpoilageCurveChart
+                    crop={request.crop}
+                    baseTempC={Number(
+                      (data.results[0].tempC - (request.tempOffsetC ?? 0)).toFixed(1)
+                    )}
+                    winnerMandiName={data.winner.mandiName}
+                    winnerTravelHours={data.results[0].travelHours}
+                  />
+                )}
 
                 {/* Clean Segmented Glass View Tabs */}
                 <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
@@ -373,14 +434,14 @@ export default function HomePage() {
                       />
                     </div>
                     <MandiMap
-                      origin={request.location}
+                      origin={data.meta.resolvedOrigin ?? request.location}
                       mandis={data.results}
                       winnerMandiName={data.winner.mandiName}
                     />
                   </div>
                 )}
 
-                {activeTab === "pooling" && <PoolingPanel pooling={data.pooling} />}
+                {activeTab === "pooling" && <PoolingPanel pooling={data.pooling} lang={lang} />}
               </>
             )}
           </div>
@@ -396,7 +457,7 @@ export default function HomePage() {
                 `Prices: ${data.meta.priceSource} (${data.meta.priceDate})`,
                 `Weather: ${data.meta.weatherSource}`,
               ]
-            : ["Bhopal · Sehore · Raisen", "Team Rocket · Codeverse"]
+            : ["Pan-India APMC Network", "Team Rocket · Codeverse"]
         }
       />
     </div>

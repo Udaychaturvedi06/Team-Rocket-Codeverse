@@ -1,5 +1,21 @@
 import { z } from "zod";
 
+export const SUPPORTED_CROPS = [
+  "Tomato",
+  "Onion",
+  "Potato",
+  "Green Chilli",
+  "Cauliflower",
+  "Wheat",
+  "Soybean",
+  "Chana",
+  "Mustard",
+  "Maize",
+] as const;
+
+export const CropSchema = z.enum(SUPPORTED_CROPS);
+export type CropName = z.infer<typeof CropSchema>;
+
 export const LatLngSchema = z.object({
   lat: z.number().min(-90).max(90),
   lng: z.number().min(-180).max(180),
@@ -7,10 +23,11 @@ export const LatLngSchema = z.object({
 export type LatLng = z.infer<typeof LatLngSchema>;
 
 export const CompareRequestSchema = z.object({
-  crop: z.string().min(1),
+  crop: CropSchema,
   state: z.string().min(1),
   quantityKg: z.number().positive().max(50000),
   location: LatLngSchema,
+  locationQuery: z.string().trim().optional(),
   dispatchTime: z.string().min(1),
   tempOffsetC: z.number().min(-15).max(20).optional().default(0),
 });
@@ -76,6 +93,7 @@ export const MandiResultSchema = z.object({
   expectedSaleValue: z.number(),
   transportCost: z.number(),
   vehicleClass: z.string(),
+  vehicleList: z.array(z.string()).optional(),
   netEarnings: z.number(),
   rank: z.number().int().positive(),
   waterfall: z.array(WaterfallStepSchema),
@@ -109,6 +127,7 @@ export const PoolingResultSchema = z.object({
   eligible: z.boolean(),
   targetMandiName: z.string(),
   vehicleClass: z.string(),
+  vehicleList: z.array(z.string()).optional(),
   vehicleCapacityKg: z.number().positive(),
   totalLoadKg: z.number().nonnegative(),
   utilizationPct: z.number().min(0).max(100),
@@ -126,6 +145,8 @@ export const CompareMetaSchema = z.object({
   priceDate: z.string(),
   weatherSource: z.enum(["live", "fallback"]),
   fetchedAt: z.string(),
+  resolvedOrigin: LatLngSchema.optional(),
+  resolvedLocationName: z.string().optional(),
 });
 export type CompareMeta = z.infer<typeof CompareMetaSchema>;
 

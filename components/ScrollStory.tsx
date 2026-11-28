@@ -2,32 +2,72 @@
 
 import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
+import type { Lang } from "@/lib/i18n";
 
-const STAGES = [
-  {
-    step: "01",
-    title: "Realized Mandi Price",
-    metric: "₹/quintal",
-    detail:
-      "Pulls live Agmarknet modal rates (with verified MP snapshot fallback) across regional mandis instead of relying on stale hearsay.",
-  },
-  {
-    step: "02",
-    title: "Q10 Biological Spoilage",
-    metric: "1 - e^(-k·t·Q10^ΔT)",
-    detail:
-      "Combines NABCONS 2022 post-harvest baselines with Open-Meteo ambient transit temperatures to quantify heat-driven weight and quality loss.",
-  },
-  {
-    step: "03",
-    title: "OSRM Route & Shared Freight",
-    metric: "Net ₹",
-    detail:
-      "Calculates actual road hours and matches nearby farmers within 18 km detours into shared tempos and trucks to slash per-kg freight.",
-  },
-];
+interface ScrollStoryProps {
+  lang?: Lang;
+}
 
-export function ScrollStory() {
+const ABOUT_CONTENT = {
+  en: {
+    headline: "Built for what farmers actually take home.",
+    subtext:
+      "AgriTwin is a practical decision-support tool for Indian farmers—connecting pre-harvest crop planning with post-harvest mandi, spoilage, and freight reality.",
+    cards: [
+      {
+        step: "01",
+        tag: "The Problem",
+        title: "Why Headline Prices Mislead",
+        detail:
+          "Farmers often pick a mandi based on quoted ₹/quintal rates alone, while transit heat, biological spoilage, and unshared truck fares silently eat away 15–30% of their actual earnings.",
+      },
+      {
+        step: "02",
+        tag: "The Engine",
+        title: "True Net Realization",
+        detail:
+          "AgriTwin combines Agmarknet mandi prices, Open-Meteo transit temperatures, NABCONS post-harvest loss baselines, and OSRM road distances to rank mandis by real take-home profit—and pools nearby farmers into shared vehicles.",
+      },
+      {
+        step: "03",
+        tag: "End-to-End",
+        title: "Before & After Harvest",
+        detail:
+          "From choosing the right seasonal crop in CropAdvisor to picking the winning mandi and sharing results on WhatsApp in English or Hindi, every estimate is transparent, source-backed, and built for real-world Indian conditions.",
+      },
+    ],
+  },
+  hi: {
+    headline: "किसान घर कितना ले जाते हैं, इसके लिए बना।",
+    subtext:
+      "AgriTwin भारतीय किसानों के लिए एक व्यावहारिक निर्णय-सहायक टूल है—जो बुवाई से पहले की फसल योजना को कटाई के बाद की मंडी, खराबी और भाड़े की हकीकत से जोड़ता है।",
+    cards: [
+      {
+        step: "01",
+        tag: "समस्या",
+        title: "सिर्फ मंडी भाव क्यों धोखा देते हैं",
+        detail:
+          "किसान अक्सर केवल ₹/क्विंटल भाव देखकर मंडी चुनते हैं, जबकि रास्ते की गर्मी, फसल की खराबी और अकेले ट्रक का किराया चुपचाप 15–30% कमाई खा जाता है।",
+      },
+      {
+        step: "02",
+        tag: "इंजन",
+        title: "असली शुद्ध कमाई की गणना",
+        detail:
+          "AgriTwin Agmarknet मंडी भाव, Open-Meteo तापमान, NABCONS खराबी डेटा और OSRM सड़क दूरी को मिलाकर असली मुनाफ़े के हिसाब से मंडी रैंक करता है—और पास के किसानों को साझा वाहन में जोड़ता है।",
+      },
+      {
+        step: "03",
+        tag: "शुरू से अंत तक",
+        title: "बुवाई से बिक्री तक साथ",
+        detail:
+          "CropAdvisor से सही मौसमी फसल चुनने से लेकर सही मंडी तय करने और WhatsApp पर हिंदी या अंग्रेज़ी में परिणाम शेयर करने तक—हर अनुमान पारदर्शी और भारतीय परिस्थितियों के अनुरूप है।",
+      },
+    ],
+  },
+} as const;
+
+export function ScrollStory({ lang = "en" }: ScrollStoryProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const { scrollYProgress } = useScroll({
     target: sectionRef,
@@ -35,11 +75,12 @@ export function ScrollStory() {
   });
 
   const progressWidth = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
+  const content = ABOUT_CONTENT[lang];
 
   return (
     <section
       ref={sectionRef}
-      id="engine"
+      id="about"
       className="relative overflow-hidden border-b border-[var(--border)] bg-[var(--background)] py-16 sm:py-24"
     >
       <div
@@ -54,11 +95,11 @@ export function ScrollStory() {
         <div className="flex flex-col justify-between gap-4 md:flex-row md:items-end">
           <div>
             <h2 className="font-display text-2xl font-extrabold tracking-tight text-[var(--foreground)] sm:text-4xl">
-              From harvest gate to net realization.
+              {content.headline}
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-[var(--muted-foreground)]">
-            Every rupee lost to heat or empty truck space changes which mandi wins.
+            {content.subtext}
           </p>
         </div>
 
@@ -71,9 +112,9 @@ export function ScrollStory() {
         </div>
 
         <div className="mt-10 grid gap-6 md:grid-cols-3 md:gap-8">
-          {STAGES.map((stage, idx) => (
+          {content.cards.map((card, idx) => (
             <motion.div
-              key={stage.step}
+              key={card.step}
               initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true, margin: "-60px" }}
@@ -86,14 +127,14 @@ export function ScrollStory() {
             >
               <div>
                 <div className="flex items-center justify-between font-mono-tabular text-xs">
-                  <span className="font-bold text-[var(--primary)]">{stage.step}</span>
-                  <span className="text-[var(--muted-foreground)]">{stage.metric}</span>
+                  <span className="font-bold text-[var(--primary)]">{card.step}</span>
+                  <span className="text-[var(--muted-foreground)]">{card.tag}</span>
                 </div>
                 <h3 className="mt-3 text-lg font-bold tracking-tight text-[var(--foreground)]">
-                  {stage.title}
+                  {card.title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-[var(--muted-foreground)]">
-                  {stage.detail}
+                  {card.detail}
                 </p>
               </div>
             </motion.div>

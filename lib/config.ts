@@ -1,6 +1,8 @@
 import type { VehicleClass } from "./types";
 
 export interface CropParams {
+  /** Exact commodity string expected by data.gov.in Agmarknet API */
+  agmarknetCommodity: string;
   /** Modelled baseline post-harvest loss fraction (farm + market handling) */
   baselineLoss: number;
   /** Modelled hourly spoilage rate constant at reference temperature T_ref */
@@ -10,7 +12,7 @@ export interface CropParams {
   /** Reference temperature in Celsius */
   tRefC: number;
   /** Handling compatibility group for transport pooling */
-  handlingGroup: "perishable_veg" | "semi_perishable";
+  handlingGroup: "perishable_veg" | "semi_perishable" | "dry_grain";
   /** Human-readable citation or assumption label */
   sourceLabel: string;
 }
@@ -21,28 +23,94 @@ export interface CropParams {
  */
 export const CROP_CONFIG: Record<string, CropParams> = {
   Tomato: {
+    agmarknetCommodity: "Tomato",
     baselineLoss: 0.1162, // NABCONS 2022: 8.37% farm + 3.25% market loss
     k: 0.045, // Modelled assumption for open-crate ambient transit
     q10: 2.5, // Modelled Q10 biological respiration assumption
     tRefC: 20,
     handlingGroup: "perishable_veg",
-    sourceLabel: "NABCONS 2022 (11.62% baseline) + Q10=2.0 transit decay assumption",
+    sourceLabel: "NABCONS 2022 (11.62% baseline) + Q10=2.5 transit decay assumption",
+  },
+  "Green Chilli": {
+    agmarknetCommodity: "Green Chilli",
+    baselineLoss: 0.095, // NABCONS category baseline for fresh chilli
+    k: 0.032,
+    q10: 2.2,
+    tRefC: 20,
+    handlingGroup: "perishable_veg",
+    sourceLabel: "NABCONS 2022 vegetable baseline (9.50%) + Q10=2.2 transit decay assumption",
+  },
+  Cauliflower: {
+    agmarknetCommodity: "Cauliflower",
+    baselineLoss: 0.105, // NABCONS category baseline for cole crops
+    k: 0.038,
+    q10: 2.3,
+    tRefC: 20,
+    handlingGroup: "perishable_veg",
+    sourceLabel: "NABCONS 2022 vegetable baseline (10.50%) + Q10=2.3 transit decay assumption",
   },
   Onion: {
-    baselineLoss: 0.065,
-    k: 0.004,
+    agmarknetCommodity: "Onion",
+    baselineLoss: 0.0605, // NABCONS 2022 Onion post-harvest loss baseline
+    k: 0.008,
     q10: 1.6,
     tRefC: 20,
     handlingGroup: "semi_perishable",
-    sourceLabel: "Modelled assumption for cured bulb transit",
+    sourceLabel: "NABCONS 2022 (6.05% baseline) + Q10=1.6 transit decay assumption",
   },
   Potato: {
-    baselineLoss: 0.055,
-    k: 0.003,
+    agmarknetCommodity: "Potato",
+    baselineLoss: 0.0651, // NABCONS 2022 Potato post-harvest loss baseline
+    k: 0.006,
     q10: 1.5,
     tRefC: 20,
     handlingGroup: "semi_perishable",
-    sourceLabel: "Modelled assumption for tuber transit",
+    sourceLabel: "NABCONS 2022 (6.51% baseline) + Q10=1.5 transit decay assumption",
+  },
+  Wheat: {
+    agmarknetCommodity: "Wheat",
+    baselineLoss: 0.0417, // NABCONS 2022 Wheat post-harvest loss baseline
+    k: 0.0008,
+    q10: 1.2,
+    tRefC: 20,
+    handlingGroup: "dry_grain",
+    sourceLabel: "NABCONS 2022 (4.17% baseline) + low dry-grain transit decay assumption",
+  },
+  Soybean: {
+    agmarknetCommodity: "Soyabean",
+    baselineLoss: 0.0758, // NABCONS 2022 Soybean post-harvest loss baseline
+    k: 0.0012,
+    q10: 1.25,
+    tRefC: 20,
+    handlingGroup: "dry_grain",
+    sourceLabel: "NABCONS 2022 (7.58% baseline) + low oilseed transit decay assumption",
+  },
+  Chana: {
+    agmarknetCommodity: "Bengal Gram(Gram)(Whole)",
+    baselineLoss: 0.0636, // NABCONS 2022 Chickpea post-harvest loss baseline
+    k: 0.001,
+    q10: 1.2,
+    tRefC: 20,
+    handlingGroup: "dry_grain",
+    sourceLabel: "NABCONS 2022 (6.36% baseline) + low pulse transit decay assumption",
+  },
+  Mustard: {
+    agmarknetCommodity: "Mustard",
+    baselineLoss: 0.0538, // NABCONS 2022 Mustard post-harvest loss baseline
+    k: 0.001,
+    q10: 1.2,
+    tRefC: 20,
+    handlingGroup: "dry_grain",
+    sourceLabel: "NABCONS 2022 (5.38% baseline) + low oilseed transit decay assumption",
+  },
+  Maize: {
+    agmarknetCommodity: "Maize",
+    baselineLoss: 0.0465, // NABCONS 2022 Maize post-harvest loss baseline
+    k: 0.0009,
+    q10: 1.2,
+    tRefC: 20,
+    handlingGroup: "dry_grain",
+    sourceLabel: "NABCONS 2022 (4.65% baseline) + low cereal transit decay assumption",
   },
 };
 

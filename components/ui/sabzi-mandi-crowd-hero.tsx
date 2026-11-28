@@ -7,6 +7,7 @@
 import { useEffect, useRef } from "react";
 import { animate, stagger } from "motion";
 import { ArrowDown, Flame, Leaf, Sprout } from "lucide-react";
+import { UI_TEXT, type Lang } from "@/lib/i18n";
 
 const ASSET = (id: string) =>
   `https://wbarljqnwyapytycfglm.supabase.co/storage/v1/object/public/canvas_assets/c5b084d7-d978-4942-8775-19c92226e9c1/${id}.svg`;
@@ -184,6 +185,7 @@ export interface SabziMandiCrowdHeroProps {
   onQuickHeatwave?: () => void;
   winnerName?: string;
   extraVsNearest?: number;
+  lang?: Lang;
   className?: string;
 }
 
@@ -192,8 +194,10 @@ export function SabziMandiCrowdHero({
   onQuickHeatwave,
   winnerName,
   extraVsNearest,
+  lang = "en",
   className = "",
 }: SabziMandiCrowdHeroProps) {
+  const t = UI_TEXT[lang];
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -805,10 +809,7 @@ export function SabziMandiCrowdHero({
       <div className="hero">
         <span className="kick">
           <i />
-          Madhya Pradesh Sabzi Mandi Intelligence
-          {winnerName && extraVsNearest !== undefined && extraVsNearest > 0
-            ? ` · #1 ${winnerName} (+₹${extraVsNearest.toLocaleString("en-IN")})`
-            : ""}
+          {t.heroPill}
         </span>
 
         <h1>
@@ -824,8 +825,7 @@ export function SabziMandiCrowdHero({
         </h1>
 
         <p className="lead">
-          AgriTwin watches live mandi demand, models Q10 heat spoilage along every
-          highway, and pools nearby farmers into shared trucks across Madhya Pradesh.
+          {t.heroLead}
         </p>
 
         <div className="ctas">

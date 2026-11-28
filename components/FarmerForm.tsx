@@ -2,22 +2,33 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import type { CompareRequest } from "@/lib/types";
+import type { CompareRequest, CropName } from "@/lib/types";
 import { DEFAULT_DEMO_ORIGINS } from "@/lib/config";
+import { CROP_LABELS, UI_TEXT, type Lang } from "@/lib/i18n";
 import MagicCalendar, { type CalendarMoment } from "@/components/ui/magic-calendar";
-import { ArrowRight, CalendarDays, Clock, X } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarDays,
+  Clock,
+  Loader2,
+  MapPin,
+  Search,
+  X,
+} from "lucide-react";
 
 interface FarmerFormProps {
   value: CompareRequest;
   onChange: (next: CompareRequest) => void;
-  onSubmit: () => void;
+  onSubmit: (override?: CompareRequest) => void;
   loading?: boolean;
+  lang?: Lang;
 }
 
 const QUANTITY_PRESETS = [250, 500, 1000, 2000];
+const CITY_QUICK_PICKS = ["Bhopal", "Nashik", "Lucknow", "Kolar"] as const;
 
 const HARVEST_MOMENTS: CalendarMoment[] = [
-  { month: 11, day: 28, title: "MP Peak Tomato Dispatch", effect: "confetti", color: "#22c55e" },
+  { month: 11, day: 28, title: "Peak Tomato Dispatch", effect: "confetti", color: "#22c55e" },
   { month: 12, day: 15, title: "Rabi Onion Peak Arrival", effect: "glitter", color: "#f59e0b" },
   { month: 3, day: 10, title: "Early Summer Heatwave Alert", effect: "bonfire", color: "#ef4444" },
   { month: 6, day: 15, title: "Kharif Monsoon Onset", effect: "splash", color: "#0ea5e9" },
@@ -32,7 +43,15 @@ function formatDispatchLabel(iso: string) {
   return `${d} ${mon} · ${timePart.slice(0, 5)}`;
 }
 
-export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormProps) {
+export function FarmerForm({
+  value,
+  onChange,
+  onSubmit,
+  loading,
+  lang = "en",
+}: FarmerFormProps) {
+  const t = UI_TEXT[lang];
+  const isDynamicSearch = Boolean(value.locationQuery?.trim());
   const [calOpen, setCalOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -52,31 +71,110 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
 
   const timePart = value.dispatchTime.split("T")[1]?.slice(0, 5) || "06:00";
 
+  const handleQuickCity = (city: (typeof CITY_QUICK_PICKS)[number]) => {
+    if (city === "Bhopal") {
+      const next: CompareRequest = {
+        ...value,
+        state: "Madhya Pradesh",
+        location: {
+          lat: DEFAULT_DEMO_ORIGINS[0].lat,
+          lng: DEFAULT_DEMO_ORIGINS[0].lng,
+        },
+        locationQuery: "",
+      };
+      onChange(next);
+      onSubmit(next);
+      return;
+    }
+
+    const next: CompareRequest = {
+      ...value,
+      locationQuery: city,
+    };
+    onChange(next);
+    onSubmit(next);
+  };
+
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
         onSubmit();
       }}
-      className="glass-surface rounded-2xl border p-4 sm:p-5"
+      className="glass-surface space-y-3.5 rounded-2xl border p-4 sm:p-5"
     >
+      {/* Unified Pan-India City / Pincode Search + Quick-Pick Pills */}
+      <div className="glass-inset flex flex-col gap-2.5 rounded-xl p-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative flex-1">
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted-foreground)]" />
+          <input
+            type="text"
+            value={value.locationQuery ?? ""}
+            onChange={(e) => onChange({ ...value, locationQuery: e.target.value })}
+            placeholder={t.searchPlaceholder}
+            aria-label="Search any Indian city or pincode"
+            className="h-9 w-full rounded-lg border border-[var(--border)] bg-[var(--background)]/75 pl-9 pr-3 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+          />
+        </div>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+            <MapPin className="h-3 w-3 text-[var(--primary)]" />
+          </span>
+          {CITY_QUICK_PICKS.map((city) => {
+            const isActive =
+              city === "Bhopal"
+                ? !isDynamicSearch
+                : value.locationQuery?.trim().toLowerCase() === city.toLowerCase();
+
+            return (
+              <button
+                key={city}
+                type="button"
+                disabled={loading}
+                onClick={() => handleQuickCity(city)}
+                className={`cursor-pointer rounded-full px-2.5 py-1 text-xs font-semibold transition disabled:opacity-50 ${
+                  isActive
+                    ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs"
+                    : "bg-[var(--background)]/65 text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                }`}
+              >
+                {city}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Crop, Weight, Dispatch Calendar & Compare */}
       <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-12">
-        <label className="flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] lg:col-span-2">
-          <span>Crop</span>
+        <label className="flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] lg:col-span-3">
+          <span>{t.crop}</span>
           <select
             value={value.crop}
-            onChange={(e) => onChange({ ...value, crop: e.target.value })}
+            onChange={(e) => onChange({ ...value, crop: e.target.value as CropName })}
             className="h-10 cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--background)]/65 px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
           >
-            <option value="Tomato">Tomato</option>
-            <option value="Onion">Onion</option>
-            <option value="Potato">Potato</option>
+            <optgroup label={lang === "hi" ? "सब्ज़ियाँ (जल्दी खराब होने वाली)" : "Vegetables (Perishable)"}>
+              <option value="Tomato">{CROP_LABELS.Tomato[lang]}</option>
+              <option value="Onion">{CROP_LABELS.Onion[lang]}</option>
+              <option value="Potato">{CROP_LABELS.Potato[lang]}</option>
+              <option value="Green Chilli">{CROP_LABELS["Green Chilli"][lang]}</option>
+              <option value="Cauliflower">{CROP_LABELS.Cauliflower[lang]}</option>
+            </optgroup>
+            <optgroup label={lang === "hi" ? "अनाज, दलहन और तिलहन" : "Grains, Pulses & Oilseeds"}>
+              <option value="Wheat">{CROP_LABELS.Wheat[lang]}</option>
+              <option value="Soybean">{CROP_LABELS.Soybean[lang]}</option>
+              <option value="Chana">{CROP_LABELS.Chana[lang]}</option>
+              <option value="Mustard">{CROP_LABELS.Mustard[lang]}</option>
+              <option value="Maize">{CROP_LABELS.Maize[lang]}</option>
+            </optgroup>
           </select>
         </label>
 
-        <div className="flex flex-col gap-1.5 lg:col-span-3">
+        <div className="flex flex-col gap-1.5 lg:col-span-4">
           <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-            <span>Weight (kg)</span>
+            <span>{t.quantity}</span>
             <div className="flex gap-1">
               {QUANTITY_PRESETS.map((kg) => (
                 <button
@@ -97,7 +195,7 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
           <input
             type="number"
             min={50}
-            max={5000}
+            max={50000}
             step={50}
             aria-label="Quantity in kg"
             value={value.quantityKg}
@@ -108,28 +206,10 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
           />
         </div>
 
-        <label className="flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] lg:col-span-3">
-          <span>Origin (MP)</span>
-          <select
-            value={`${value.location.lat},${value.location.lng}`}
-            onChange={(e) => {
-              const [lat, lng] = e.target.value.split(",").map(Number);
-              onChange({ ...value, location: { lat, lng } });
-            }}
-            className="h-10 cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--background)]/65 px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-          >
-            {DEFAULT_DEMO_ORIGINS.map((loc) => (
-              <option key={loc.name} value={`${loc.lat},${loc.lng}`}>
-                {loc.name}
-              </option>
-            ))}
-          </select>
-        </label>
-
         {/* Dispatch Date & Time Trigger -> Opens MagicCalendar */}
-        <div className="flex flex-col gap-1.5 lg:col-span-2">
+        <div className="flex flex-col gap-1.5 lg:col-span-3">
           <span className="text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
-            Dispatch
+            {t.dispatchTime}
           </span>
           <button
             ref={triggerRef}
@@ -149,8 +229,17 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
             disabled={loading}
             className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-[var(--primary-foreground)] shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-50"
           >
-            {loading ? "Updating..." : "Compare"}
-            <ArrowRight className="h-4 w-4" />
+            {loading ? (
+              <>
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <span>{t.calculatingBtn}</span>
+              </>
+            ) : (
+              <>
+                <span>{isDynamicSearch ? t.searchCompareBtn : t.compareBtn}</span>
+                <ArrowRight className="h-4 w-4" />
+              </>
+            )}
           </button>
         </div>
       </div>
