@@ -19,6 +19,8 @@ import { WinnerCard } from "@/components/WinnerCard";
 import { WhatIfSlider } from "@/components/WhatIfSlider";
 import { SpoilageCurveChart } from "@/components/SpoilageCurveChart";
 import { PoolingPanel } from "@/components/PoolingPanel";
+import { ColdStorageCard } from "@/components/ColdStorageCard";
+import { getNearbyColdStorages, resolveCityAndState } from "@/lib/coldStorage";
 import { AssumptionsModal } from "@/components/AssumptionsModal";
 import { FlightWidget } from "@/components/ui/glow-widgets";
 import RallyWordmarkFooter from "@/components/ui/rally-wordmark-footer";
@@ -140,6 +142,15 @@ export default function HomePage() {
 
   const selectedMandi =
     data?.results.find((m) => m.mandiId === selectedMandiId) ?? data?.results[0] ?? null;
+
+  const coldStorageOrigin = resolveCityAndState(
+    data?.meta.resolvedLocationName,
+    request.locationQuery,
+    request.state
+  );
+  const nearbyColdStorages = data
+    ? getNearbyColdStorages(coldStorageOrigin.city, coldStorageOrigin.state, 5)
+    : [];
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[var(--background)] text-[var(--foreground)]">
@@ -618,6 +629,13 @@ export default function HomePage() {
                     </motion.div>
                   )}
                 </AnimatePresence>
+
+                <ColdStorageCard
+                  units={nearbyColdStorages}
+                  city={coldStorageOrigin.city}
+                  state={coldStorageOrigin.state}
+                  lang={lang}
+                />
               </>
             )}
           </div>

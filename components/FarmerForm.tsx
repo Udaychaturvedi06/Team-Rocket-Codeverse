@@ -10,6 +10,7 @@ import MagicCalendar, { type CalendarMoment } from "@/components/ui/magic-calend
 import {
   ArrowRight,
   CalendarDays,
+  ChevronDown,
   Clock,
   Loader2,
   MapPin,
@@ -149,28 +150,31 @@ export function FarmerForm({
 
       {/* Crop, Weight, Dispatch Calendar & Compare */}
       <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-12">
-        <label className="flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] lg:col-span-3">
+        <label className="flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] lg:col-span-2">
           <span>{t.crop}</span>
-          <select
-            value={value.crop}
-            onChange={(e) => onChange({ ...value, crop: e.target.value as CropName })}
-            className="h-10 cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--background)]/65 px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-          >
-            <optgroup label={lang === "hi" ? "सब्ज़ियाँ (जल्दी खराब होने वाली)" : "Vegetables (Perishable)"}>
-              <option value="Tomato">{CROP_LABELS.Tomato[lang]}</option>
-              <option value="Onion">{CROP_LABELS.Onion[lang]}</option>
-              <option value="Potato">{CROP_LABELS.Potato[lang]}</option>
-              <option value="Green Chilli">{CROP_LABELS["Green Chilli"][lang]}</option>
-              <option value="Cauliflower">{CROP_LABELS.Cauliflower[lang]}</option>
-            </optgroup>
-            <optgroup label={lang === "hi" ? "अनाज, दलहन और तिलहन" : "Grains, Pulses & Oilseeds"}>
-              <option value="Wheat">{CROP_LABELS.Wheat[lang]}</option>
-              <option value="Soybean">{CROP_LABELS.Soybean[lang]}</option>
-              <option value="Chana">{CROP_LABELS.Chana[lang]}</option>
-              <option value="Mustard">{CROP_LABELS.Mustard[lang]}</option>
-              <option value="Maize">{CROP_LABELS.Maize[lang]}</option>
-            </optgroup>
-          </select>
+          <div className="relative">
+            <select
+              value={value.crop}
+              onChange={(e) => onChange({ ...value, crop: e.target.value as CropName })}
+              className="h-10 w-full cursor-pointer appearance-none rounded-xl border border-[var(--border)] bg-[var(--background)]/65 pl-3.5 pr-9 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+            >
+              <optgroup label={lang === "hi" ? "सब्ज़ियाँ (जल्दी खराब होने वाली)" : "Vegetables (Perishable)"}>
+                <option value="Tomato">{CROP_LABELS.Tomato[lang]}</option>
+                <option value="Onion">{CROP_LABELS.Onion[lang]}</option>
+                <option value="Potato">{CROP_LABELS.Potato[lang]}</option>
+                <option value="Green Chilli">{CROP_LABELS["Green Chilli"][lang]}</option>
+                <option value="Cauliflower">{CROP_LABELS.Cauliflower[lang]}</option>
+              </optgroup>
+              <optgroup label={lang === "hi" ? "अनाज, दलहन और तिलहन" : "Grains, Pulses & Oilseeds"}>
+                <option value="Wheat">{CROP_LABELS.Wheat[lang]}</option>
+                <option value="Soybean">{CROP_LABELS.Soybean[lang]}</option>
+                <option value="Chana">{CROP_LABELS.Chana[lang]}</option>
+                <option value="Mustard">{CROP_LABELS.Mustard[lang]}</option>
+                <option value="Maize">{CROP_LABELS.Maize[lang]}</option>
+              </optgroup>
+            </select>
+            <ChevronDown className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted-foreground)]" />
+          </div>
         </label>
 
         <div className="flex flex-col gap-1.5 lg:col-span-4">
@@ -224,21 +228,21 @@ export function FarmerForm({
           </button>
         </div>
 
-        <div className="lg:col-span-2">
+        <div className="lg:col-span-3">
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex h-10 w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-[var(--primary)] px-4 text-sm font-bold text-[var(--primary-foreground)] shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-50"
+            className="group relative inline-flex h-10 w-full cursor-pointer items-center justify-center gap-2 overflow-hidden whitespace-nowrap rounded-xl border border-emerald-400/35 bg-gradient-to-b from-[#1a8a46] to-[#136834] px-4 text-sm font-bold text-white shadow-[0_3px_0_#0b4622,0_8px_18px_-6px_rgba(21,128,61,0.45)] transition-all duration-150 hover:-translate-y-0.5 hover:brightness-105 active:translate-y-[2px] active:shadow-[0_1px_0_#0b4622] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:cursor-not-allowed disabled:opacity-50 dark:from-[#22c55e] dark:to-[#16a34a] dark:text-[#041208] dark:shadow-[0_3px_0_#14532d,0_8px_18px_-6px_rgba(34,197,94,0.35)]"
           >
             {loading ? (
               <>
-                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                <Loader2 className="h-4 w-4 shrink-0 animate-spin" />
                 <span>{t.calculatingBtn}</span>
               </>
             ) : (
               <>
                 <span>{isDynamicSearch ? t.searchCompareBtn : t.compareBtn}</span>
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5" />
               </>
             )}
           </button>
