@@ -45,7 +45,7 @@ export function rankMandis({
     );
     const lossValue = grossValue - expectedSaleValue;
 
-    const { vehicleClass, cost: transportCost } = calculateSoloTransport(
+    const { vehicleList, cost: transportCost } = calculateSoloTransport(
       c.distanceKm,
       quantityKg
     );
@@ -77,7 +77,8 @@ export function rankMandis({
       lossValue,
       expectedSaleValue,
       transportCost,
-      vehicleClass: vehicleClass.name,
+      vehicleClass: vehicleList.join(" + "),
+      vehicleList,
       netEarnings,
       rank: 0,
       waterfall,

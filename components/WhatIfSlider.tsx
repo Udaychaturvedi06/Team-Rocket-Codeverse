@@ -1,16 +1,23 @@
 "use client";
 
 import { Flame, Snowflake, RotateCcw } from "lucide-react";
+import { UI_TEXT, type Lang } from "@/lib/i18n";
 
 interface WhatIfSliderProps {
   tempOffsetC: number;
   onChange: (offsetC: number) => void;
+  lang?: Lang;
 }
 
 const MIN_TEMP_OFFSET = -10;
 const MAX_TEMP_OFFSET = 15;
 
-export function WhatIfSlider({ tempOffsetC, onChange }: WhatIfSliderProps) {
+export function WhatIfSlider({
+  tempOffsetC,
+  onChange,
+  lang = "en",
+}: WhatIfSliderProps) {
+  const t = UI_TEXT[lang];
   const isHeatwave = tempOffsetC > 0;
   const isCooler = tempOffsetC < 0;
   const atMin = tempOffsetC <= MIN_TEMP_OFFSET;
@@ -52,9 +59,7 @@ export function WhatIfSlider({ tempOffsetC, onChange }: WhatIfSliderProps) {
             )}
           </div>
           <div>
-            <h3 className="text-sm font-bold sm:text-base">
-              Temperature Sensitivity Simulator (Live Re-Ranking)
-            </h3>
+            <h3 className="text-sm font-bold sm:text-base">{t.heatTitle}</h3>
             <p className="text-xs text-[var(--muted-foreground)]">
               Ambient transit offset:{" "}
               <span className="font-bold text-[var(--foreground)]">
@@ -86,7 +91,7 @@ export function WhatIfSlider({ tempOffsetC, onChange }: WhatIfSliderProps) {
             className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-[var(--border)] bg-[var(--secondary)] px-3.5 text-xs font-bold text-[var(--secondary-foreground)] transition hover:opacity-85 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
           >
             <RotateCcw className="h-3.5 w-3.5" />
-            Reset
+            {t.reset}
           </button>
 
           <button
@@ -96,7 +101,7 @@ export function WhatIfSlider({ tempOffsetC, onChange }: WhatIfSliderProps) {
             className="inline-flex h-10 items-center gap-1 rounded-xl bg-amber-500 px-3.5 text-xs font-bold text-white shadow-xs transition hover:bg-amber-600 disabled:cursor-not-allowed disabled:opacity-40 sm:text-sm"
           >
             <Flame className="h-4 w-4" />
-            +5°C
+            {t.heatToggle}
           </button>
         </div>
       </div>

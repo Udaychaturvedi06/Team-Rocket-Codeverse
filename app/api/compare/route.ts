@@ -7,7 +7,7 @@ import {
   fetchLiveMarketsForState,
   fetchMandiPrices,
 } from "@/lib/mandi/fetchPrices";
-import { simulatePooling } from "@/lib/pooling";
+import { parseDispatchMs, simulatePooling } from "@/lib/pooling";
 import { rankMandis, type MandiCandidateInput } from "@/lib/ranking";
 import { getRouteInfo } from "@/lib/routing";
 import { haversineKm } from "@/lib/transport";
@@ -30,8 +30,7 @@ function generateSimulatedFarmers(
   crop: string,
   dispatchTime: string
 ): Farmer[] {
-  const baseMs = Date.parse(dispatchTime);
-  const safeBaseMs = Number.isNaN(baseMs) ? Date.now() : baseMs;
+  const safeBaseMs = parseDispatchMs(dispatchTime);
   const iso = (offsetHours: number) =>
     new Date(safeBaseMs + offsetHours * 3600 * 1000).toISOString();
 

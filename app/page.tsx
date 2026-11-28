@@ -5,10 +5,12 @@ import dynamic from "next/dynamic";
 import { motion } from "framer-motion";
 import type { CompareRequest, CompareResponse } from "@/lib/types";
 import { DEFAULT_DEMO_ORIGINS } from "@/lib/config";
+import { UI_TEXT, type Lang } from "@/lib/i18n";
 import { FarmerForm } from "@/components/FarmerForm";
 import { MandiCard } from "@/components/MandiCard";
 import { WinnerCard } from "@/components/WinnerCard";
 import { WhatIfSlider } from "@/components/WhatIfSlider";
+import { SpoilageCurveChart } from "@/components/SpoilageCurveChart";
 import { PoolingPanel } from "@/components/PoolingPanel";
 import { AssumptionsModal } from "@/components/AssumptionsModal";
 import { Footer } from "@/components/Footer";
@@ -40,6 +42,8 @@ export default function HomePage() {
     tempOffsetC: 0,
   });
 
+  const [lang, setLang] = useState<Lang>("en");
+  const t = UI_TEXT[lang];
   const [data, setData] = useState<CompareResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -88,12 +92,26 @@ export default function HomePage() {
               AgriTwin
             </h1>
             <p className="text-xs text-[var(--muted-foreground)]">
-              Spoilage-Aware Mandi Intelligence · Madhya Pradesh
+              {t.subtitle}
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setLang((prev) => (prev === "en" ? "hi" : "en"))}
+            aria-label="Toggle language"
+            className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-xs font-bold text-[var(--foreground)] shadow-xs transition hover:bg-[var(--secondary)]"
+          >
+            <span className={lang === "en" ? "text-[var(--primary)]" : "opacity-60"}>
+              EN
+            </span>
+            <span className="opacity-40">|</span>
+            <span className={lang === "hi" ? "text-[var(--primary)]" : "opacity-60"}>
+              हिंदी
+            </span>
+          </button>
           {data && <AssumptionsModal assumptions={data.assumptions} />}
           <ThemeToggle />
         </div>
@@ -105,6 +123,7 @@ export default function HomePage() {
           onChange={setRequest}
           onSubmit={(override) => void runCompare(override ?? request)}
           loading={loading}
+          lang={lang}
         />
 
         {error && (
@@ -115,12 +134,31 @@ export default function HomePage() {
 
         {data && (
           <>
-            <WinnerCard winner={data.winner} />
+            <WinnerCard
+              winner={data.winner}
+              lang={lang}
+              crop={request.crop}
+              quantityKg={request.quantityKg}
+              bestNetEarnings={data.results[0]?.netEarnings ?? 0}
+              poolingSavings={data.pooling.userSavings}
+            />
 
             <WhatIfSlider
               tempOffsetC={request.tempOffsetC ?? 0}
               onChange={handleTempOffsetChange}
+              lang={lang}
             />
+
+            {data.results[0] && (
+              <SpoilageCurveChart
+                crop={request.crop}
+                baseTempC={Number(
+                  (data.results[0].tempC - (request.tempOffsetC ?? 0)).toFixed(1)
+                )}
+                winnerMandiName={data.winner.mandiName}
+                winnerTravelHours={data.results[0].travelHours}
+              />
+            )}
 
             <div className="grid gap-4 md:grid-cols-2">
               {data.results.map((mandi) => (
@@ -144,7 +182,7 @@ export default function HomePage() {
               winnerMandiName={data.winner.mandiName}
             />
 
-            <PoolingPanel pooling={data.pooling} />
+            <PoolingPanel pooling={data.pooling} lang={lang} />
           </>
         )}
       </div>

@@ -2,6 +2,7 @@
 
 import type { CompareRequest } from "@/lib/types";
 import { DEFAULT_DEMO_ORIGINS } from "@/lib/config";
+import { UI_TEXT, type Lang } from "@/lib/i18n";
 import {
   Sprout,
   MapPin,
@@ -18,11 +19,19 @@ interface FarmerFormProps {
   onChange: (next: CompareRequest) => void;
   onSubmit: (override?: CompareRequest) => void;
   loading?: boolean;
+  lang?: Lang;
 }
 
 const QUANTITY_PRESETS = [250, 500, 1000, 2000];
 
-export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormProps) {
+export function FarmerForm({
+  value,
+  onChange,
+  onSubmit,
+  loading,
+  lang = "en",
+}: FarmerFormProps) {
+  const t = UI_TEXT[lang];
   const isDynamicSearch = Boolean(value.locationQuery?.trim());
 
   const handleBhopalDemo = () => {
@@ -53,10 +62,10 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h2 className="flex items-center gap-2 text-base font-bold tracking-tight">
           <Sprout className="h-5 w-5 text-[var(--primary)]" />
-          Harvest &amp; Dispatch Details
+          {t.formTitle}
         </h2>
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs text-[var(--muted-foreground)]">Quick load:</span>
+          <span className="text-xs text-[var(--muted-foreground)]">{t.quickLoad}</span>
           {QUANTITY_PRESETS.map((kg) => (
             <button
               key={kg}
@@ -82,7 +91,7 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
             type="text"
             value={value.locationQuery ?? ""}
             onChange={(e) => onChange({ ...value, locationQuery: e.target.value })}
-            placeholder="Search Any Indian City or Pincode (Try Nashik, Pune, Kolar, Lucknow...)"
+            placeholder={t.searchPlaceholder}
             className="h-10 w-full rounded-lg border border-[var(--input)] bg-[var(--background)] pl-9 pr-3 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
           />
         </div>
@@ -94,7 +103,7 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
             className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[var(--primary)]/40 bg-[var(--secondary)] px-3 text-xs font-bold text-[var(--secondary-foreground)] transition hover:opacity-85 disabled:opacity-50"
           >
             <Sparkles className="h-3.5 w-3.5 text-[var(--primary)]" />
-            Bhopal Demo
+            {t.bhopalDemo}
           </button>
         </div>
       </div>
@@ -102,7 +111,7 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--muted-foreground)]">
           <span className="flex items-center gap-1">
-            <Sprout className="h-3.5 w-3.5" /> Crop
+            <Sprout className="h-3.5 w-3.5" /> {t.crop}
           </span>
           <select
             value={value.crop}
@@ -117,7 +126,7 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
 
         <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--muted-foreground)]">
           <span className="flex items-center gap-1">
-            <Scale className="h-3.5 w-3.5" /> Quantity (kg)
+            <Scale className="h-3.5 w-3.5" /> {t.quantity}
           </span>
           <input
             type="number"
@@ -137,7 +146,7 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
 
         <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--muted-foreground)]">
           <span className="flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5" /> MP Preset Origin
+            <MapPin className="h-3.5 w-3.5" /> {t.presetOrigin}
           </span>
           <select
             disabled={isDynamicSearch}
@@ -163,7 +172,7 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
 
         <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--muted-foreground)]">
           <span className="flex items-center gap-1">
-            <Clock className="h-3.5 w-3.5" /> Dispatch Time
+            <Clock className="h-3.5 w-3.5" /> {t.dispatchTime}
           </span>
           <input
             type="datetime-local"
@@ -179,12 +188,11 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
           {loading && isDynamicSearch ? (
             <>
               <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--primary)]" />
-              <span>Fetching live Agmarknet mandis &amp; routes...</span>
+              <span>{t.fetchingLive}</span>
             </>
           ) : (
             <span>
-              {(value.quantityKg / 100).toFixed(2)} quintals · Ranked by Net Earnings
-              after spoilage &amp; transport
+              {(value.quantityKg / 100).toFixed(2)} quintals · {t.winnerTag}
             </span>
           )}
         </p>
@@ -193,7 +201,7 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
           disabled={loading}
           className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition hover:opacity-90 disabled:opacity-50"
         >
-          {loading ? "Calculating..." : isDynamicSearch ? "Search & Compare" : "Compare Mandis"}
+          {loading ? t.calculatingBtn : isDynamicSearch ? t.searchCompareBtn : t.compareBtn}
           <ArrowRight className="h-4 w-4" />
         </button>
       </div>

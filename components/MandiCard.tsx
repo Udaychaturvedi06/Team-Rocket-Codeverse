@@ -160,9 +160,11 @@ export function MandiCard({ mandi, isWinner, meta }: MandiCardProps) {
 
       {/* Recharts Waterfall Breakdown */}
       <div className="mt-3">
-        <div className="mb-1 flex items-center justify-between text-[11px] text-[var(--muted-foreground)]">
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-1 text-[11px] text-[var(--muted-foreground)]">
           <span>Earnings Waterfall (₹)</span>
-          <span>{mandi.vehicleClass}</span>
+          <span className="font-medium text-[var(--foreground)]">
+            {mandi.vehicleList?.length ? mandi.vehicleList.join(" + ") : mandi.vehicleClass}
+          </span>
         </div>
         <div className="h-40 w-full">
           <ResponsiveContainer width="100%" height="100%">
