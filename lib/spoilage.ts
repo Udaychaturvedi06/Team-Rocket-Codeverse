@@ -1,4 +1,4 @@
-import { CROP_CONFIG } from "./config";
+import { CROP_CONFIG, type CropParams } from "./config";
 
 export interface SpoilageBreakdown {
   baselineLossFraction: number;
@@ -26,14 +26,18 @@ export function kgToQuintals(kg: number): number {
 export function calculateSpoilage(
   crop: string,
   travelHours: number,
-  tempC: number
+  tempC: number,
+  overrideParams?: Partial<Pick<CropParams, "baselineLoss" | "k" | "q10" | "tRefC">>
 ): SpoilageBreakdown {
-  const params = CROP_CONFIG[crop] ?? CROP_CONFIG.Tomato;
+  const base = CROP_CONFIG[crop] ?? CROP_CONFIG.Tomato;
+  const baselineLoss = overrideParams?.baselineLoss ?? base.baselineLoss;
+  const k = overrideParams?.k ?? base.k;
+  const q10 = overrideParams?.q10 ?? base.q10;
+  const tRefC = overrideParams?.tRefC ?? base.tRefC;
   const safeHours = Math.max(0, travelHours);
 
-  const baselineLossFraction = params.baselineLoss;
-  const rateAtTemp =
-    params.k * Math.pow(params.q10, (tempC - params.tRefC) / 10);
+  const baselineLossFraction = baselineLoss;
+  const rateAtTemp = k * Math.pow(q10, (tempC - tRefC) / 10);
   const journeyLossFraction = 1 - Math.exp(-rateAtTemp * safeHours);
 
   const totalLossFraction = clamp(

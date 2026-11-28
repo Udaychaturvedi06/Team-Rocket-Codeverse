@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback, useRef } from "react";
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import type { CompareRequest, CompareResponse } from "@/lib/types";
 import { DEFAULT_DEMO_ORIGINS } from "@/lib/config";
@@ -122,6 +123,12 @@ export default function HomePage() {
             <a href="#pooling" className="transition hover:text-[var(--foreground)]">
               Transport Pool
             </a>
+            <Link
+              href="/crop-advisor"
+              className="rounded-full bg-[var(--secondary)] px-2.5 py-1 font-semibold text-[var(--primary)] transition hover:opacity-85"
+            >
+              CropAdvisor
+            </Link>
           </nav>
 
           <div className="flex items-center gap-2">
