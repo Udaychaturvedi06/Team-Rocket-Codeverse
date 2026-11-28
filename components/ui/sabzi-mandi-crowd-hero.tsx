@@ -776,9 +776,6 @@ export function SabziMandiCrowdHero({
         <span className="kick">
           <i />
           {t.heroPill}
-          {winnerName && extraVsNearest !== undefined && extraVsNearest > 0
-            ? ` · #1 ${winnerName} (+₹${extraVsNearest.toLocaleString("en-IN")})`
-            : ""}
         </span>
 
         <h1>
