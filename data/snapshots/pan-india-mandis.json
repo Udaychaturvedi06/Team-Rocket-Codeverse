@@ -111,22 +111,148 @@
       "prices": { "Tomato": 2650, "Onion": 2750, "Potato": 2180 }
     },
     {
+      "id": "wb-koley",
+      "name": "Kolkata (Koley Market)",
+      "district": "Kolkata",
+      "state": "West Bengal",
+      "lat": 22.5675,
+      "lng": 88.3708,
+      "prices": { "Tomato": 2650, "Onion": 2900, "Potato": 1780 }
+    },
+    {
+      "id": "wb-barasat",
+      "name": "Barasat Regulated Market",
+      "district": "North 24 Parganas",
+      "state": "West Bengal",
+      "lat": 22.7228,
+      "lng": 88.4806,
+      "prices": { "Tomato": 2480, "Onion": 2750, "Potato": 1680 }
+    },
+    {
+      "id": "wb-howrah",
+      "name": "Howrah (Uluberia Mandi)",
+      "district": "Howrah",
+      "state": "West Bengal",
+      "lat": 22.4744,
+      "lng": 88.1003,
+      "prices": { "Tomato": 2550, "Onion": 2820, "Potato": 1720 }
+    },
+    {
+      "id": "wb-bardhaman",
+      "name": "Bardhaman (Burdwan APMC)",
+      "district": "Purba Bardhaman",
+      "state": "West Bengal",
+      "lat": 23.2324,
+      "lng": 87.8615,
+      "prices": { "Tomato": 2850, "Onion": 2680, "Potato": 1590 }
+    },
+    {
       "id": "dl-azadpur",
       "name": "Delhi (Azadpur Mandi)",
       "district": "North Delhi",
-      "state": "NCT of Delhi",
+      "state": "Delhi",
       "lat": 28.7147,
       "lng": 77.1726,
       "prices": { "Tomato": 2850, "Onion": 2900, "Potato": 1850 }
     },
     {
-      "id": "gj-ahmedabad",
-      "name": "Ahmedabad (Vasna APMC)",
-      "district": "Ahmedabad",
-      "state": "Gujarat",
-      "lat": 22.9968,
-      "lng": 72.5484,
-      "prices": { "Tomato": 2550, "Onion": 2600, "Potato": 1900 }
+      "id": "dl-ghazipur",
+      "name": "Delhi (Ghazipur Mandi)",
+      "district": "East Delhi",
+      "state": "Delhi",
+      "lat": 28.6256,
+      "lng": 77.3266,
+      "prices": { "Tomato": 2680, "Onion": 2780, "Potato": 1790 }
+    },
+    {
+      "id": "dl-okhla",
+      "name": "Delhi (Okhla Mandi)",
+      "district": "South East Delhi",
+      "state": "Delhi",
+      "lat": 28.5542,
+      "lng": 77.2724,
+      "prices": { "Tomato": 2740, "Onion": 2820, "Potato": 1820 }
+    },
+    {
+      "id": "dl-keshopur",
+      "name": "Delhi (Keshopur Mandi)",
+      "district": "West Delhi",
+      "state": "Delhi",
+      "lat": 28.6458,
+      "lng": 77.0815,
+      "prices": { "Tomato": 2620, "Onion": 2740, "Potato": 1760 }
+    },
+    {
+      "id": "ts-bowenpally",
+      "name": "Hyderabad (Bowenpally Market)",
+      "district": "Hyderabad",
+      "state": "Telangana",
+      "lat": 17.4682,
+      "lng": 78.4816,
+      "prices": { "Tomato": 2450, "Onion": 2680, "Potato": 2150 }
+    },
+    {
+      "id": "ts-gudimalkapur",
+      "name": "Hyderabad (Gudimalkapur Market)",
+      "district": "Hyderabad",
+      "state": "Telangana",
+      "lat": 17.3865,
+      "lng": 78.4342,
+      "prices": { "Tomato": 2580, "Onion": 2740, "Potato": 2200 }
+    },
+    {
+      "id": "ts-warangal",
+      "name": "Warangal (Enumamula Market)",
+      "district": "Warangal",
+      "state": "Telangana",
+      "lat": 17.9889,
+      "lng": 79.6222,
+      "prices": { "Tomato": 2720, "Onion": 2590, "Potato": 2080 }
+    },
+    {
+      "id": "ts-nizamabad",
+      "name": "Nizamabad (Gunj Market)",
+      "district": "Nizamabad",
+      "state": "Telangana",
+      "lat": 18.6725,
+      "lng": 78.0941,
+      "prices": { "Tomato": 2380, "Onion": 2520, "Potato": 2020 }
+    },
+    {
+      "id": "tn-koyambedu",
+      "name": "Chennai (Koyambedu Market)",
+      "district": "Chennai",
+      "state": "Tamil Nadu",
+      "lat": 13.0694,
+      "lng": 80.1948,
+      "prices": { "Tomato": 2680, "Onion": 2950, "Potato": 2320 }
+    },
+    {
+      "id": "tn-hosur",
+      "name": "Hosur Vegetable Market",
+      "district": "Krishnagiri",
+      "state": "Tamil Nadu",
+      "lat": 12.7409,
+      "lng": 77.8253,
+      "prices": { "Tomato": 2320, "Onion": 2600, "Potato": 2100 }
+    },
+    {
+      "id": "tn-coimbatore",
+      "name": "Coimbatore (Mettupalayam Rd Market)",
+      "district": "Coimbatore",
+      "state": "Tamil Nadu",
+      "lat": 11.0168,
+      "lng": 76.9558,
+      "prices": { "Tomato": 2840, "Onion": 2880, "Potato": 2280 }
+    },
+    {
+      "id": "tn-madurai",
+      "name": "Madurai (Mattuthavani Market)",
+      "district": "Madurai",
+      "state": "Tamil Nadu",
+      "lat": 9.9391,
+      "lng": 78.1583,
+      "prices": { "Tomato": 2760, "Onion": 2810, "Potato": 2250 }
     },
     {
       "id": "rj-jaipur",
@@ -138,6 +264,69 @@
       "prices": { "Tomato": 2480, "Onion": 2520, "Potato": 1750 }
     },
     {
+      "id": "rj-kota",
+      "name": "Kota (Bhamashah Mandi)",
+      "district": "Kota",
+      "state": "Rajasthan",
+      "lat": 25.1469,
+      "lng": 75.8648,
+      "prices": { "Tomato": 2650, "Onion": 2450, "Potato": 1680 }
+    },
+    {
+      "id": "rj-jodhpur",
+      "name": "Jodhpur (Bhagat Ki Kothi Mandi)",
+      "district": "Jodhpur",
+      "state": "Rajasthan",
+      "lat": 26.2562,
+      "lng": 73.0147,
+      "prices": { "Tomato": 2790, "Onion": 2620, "Potato": 1820 }
+    },
+    {
+      "id": "rj-sikar",
+      "name": "Sikar (Krishi Upaj Mandi)",
+      "district": "Sikar",
+      "state": "Rajasthan",
+      "lat": 27.6094,
+      "lng": 75.1399,
+      "prices": { "Tomato": 2420, "Onion": 2380, "Potato": 1690 }
+    },
+    {
+      "id": "gj-ahmedabad",
+      "name": "Ahmedabad (Jamalpur APMC)",
+      "district": "Ahmedabad",
+      "state": "Gujarat",
+      "lat": 23.0119,
+      "lng": 72.5818,
+      "prices": { "Tomato": 2550, "Onion": 2600, "Potato": 1900 }
+    },
+    {
+      "id": "gj-surat",
+      "name": "Surat (Sardar Market APMC)",
+      "district": "Surat",
+      "state": "Gujarat",
+      "lat": 21.1959,
+      "lng": 72.8479,
+      "prices": { "Tomato": 2780, "Onion": 2750, "Potato": 2050 }
+    },
+    {
+      "id": "gj-rajkot",
+      "name": "Rajkot (Bedi APMC)",
+      "district": "Rajkot",
+      "state": "Gujarat",
+      "lat": 22.3396,
+      "lng": 70.8225,
+      "prices": { "Tomato": 2420, "Onion": 2480, "Potato": 1820 }
+    },
+    {
+      "id": "gj-vadodara",
+      "name": "Vadodara (Sayajipura APMC)",
+      "district": "Vadodara",
+      "state": "Gujarat",
+      "lat": 22.3302,
+      "lng": 73.2319,
+      "prices": { "Tomato": 2640, "Onion": 2660, "Potato": 1950 }
+    },
+    {
       "id": "pb-ludhiana",
       "name": "Ludhiana (Gill Road Mandi)",
       "district": "Ludhiana",
@@ -145,6 +334,69 @@
       "lat": 30.8654,
       "lng": 75.8551,
       "prices": { "Tomato": 2600, "Onion": 2450, "Potato": 1620 }
+    },
+    {
+      "id": "pb-jalandhar",
+      "name": "Jalandhar (Maqsudan Mandi)",
+      "district": "Jalandhar",
+      "state": "Punjab",
+      "lat": 31.3489,
+      "lng": 75.5535,
+      "prices": { "Tomato": 2480, "Onion": 2380, "Potato": 1540 }
+    },
+    {
+      "id": "pb-amritsar",
+      "name": "Amritsar (Vallah Mandi)",
+      "district": "Amritsar",
+      "state": "Punjab",
+      "lat": 31.6352,
+      "lng": 74.9385,
+      "prices": { "Tomato": 2720, "Onion": 2520, "Potato": 1660 }
+    },
+    {
+      "id": "hr-karnal",
+      "name": "Karnal (New Grain & Veg Mandi)",
+      "district": "Karnal",
+      "state": "Haryana",
+      "lat": 29.6857,
+      "lng": 76.9905,
+      "prices": { "Tomato": 2540, "Onion": 2490, "Potato": 1580 }
+    },
+    {
+      "id": "br-patna",
+      "name": "Patna (Musallahpur Hat Mandi)",
+      "district": "Patna",
+      "state": "Bihar",
+      "lat": 25.6119,
+      "lng": 85.1743,
+      "prices": { "Tomato": 2380, "Onion": 2550, "Potato": 1650 }
+    },
+    {
+      "id": "br-muzaffarpur",
+      "name": "Muzaffarpur (Bazar Samiti Mandi)",
+      "district": "Muzaffarpur",
+      "state": "Bihar",
+      "lat": 26.1209,
+      "lng": 85.3647,
+      "prices": { "Tomato": 2520, "Onion": 2480, "Potato": 1580 }
+    },
+    {
+      "id": "od-bhubaneswar",
+      "name": "Bhubaneswar (Aiginia Mandi)",
+      "district": "Khordha",
+      "state": "Odisha",
+      "lat": 20.2442,
+      "lng": 85.7745,
+      "prices": { "Tomato": 2620, "Onion": 2780, "Potato": 1820 }
+    },
+    {
+      "id": "od-cuttack",
+      "name": "Cuttack (Chhatra Bazar Mandi)",
+      "district": "Cuttack",
+      "state": "Odisha",
+      "lat": 20.4625,
+      "lng": 85.883,
+      "prices": { "Tomato": 2560, "Onion": 2720, "Potato": 1780 }
     }
   ]
 }
