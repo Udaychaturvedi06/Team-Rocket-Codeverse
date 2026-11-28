@@ -3,6 +3,46 @@
   "sourceNote": "Committed Pan-India regional APMC baseline snapshot for offline/fallback reliability",
   "mandis": [
     {
+      "id": "mh-mumbai-dadar",
+      "name": "Mumbai (Dadar / Byculla Market)",
+      "district": "Mumbai",
+      "state": "Maharashtra",
+      "lat": 18.975,
+      "lng": 72.835,
+      "prices": {
+        "Tomato": 2990,
+        "Onion": 3150,
+        "Potato": 2280,
+        "Green Chilli": 4100,
+        "Cauliflower": 2350,
+        "Wheat": 2620,
+        "Soybean": 4780,
+        "Chana": 5790,
+        "Mustard": 5820,
+        "Maize": 2340
+      }
+    },
+    {
+      "id": "mh-thane-kalyan",
+      "name": "Kalyan APMC (Thane)",
+      "district": "Thane",
+      "state": "Maharashtra",
+      "lat": 19.2403,
+      "lng": 73.1305,
+      "prices": {
+        "Tomato": 2820,
+        "Onion": 3020,
+        "Potato": 2180,
+        "Green Chilli": 3850,
+        "Cauliflower": 2220,
+        "Wheat": 2560,
+        "Soybean": 4720,
+        "Chana": 5720,
+        "Mustard": 5760,
+        "Maize": 2300
+      }
+    },
+    {
       "id": "mh-lasalgaon",
       "name": "Lasalgaon APMC (Nashik)",
       "district": "Nashik",
