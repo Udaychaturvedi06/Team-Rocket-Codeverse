@@ -1,0 +1,68 @@
+[
+  {
+    "id": "f-101",
+    "name": "Ramesh Patidar",
+    "village": "Phanda",
+    "crop": "Tomato",
+    "quantityKg": 700,
+    "location": { "lat": 23.235, "lng": 77.245 },
+    "dispatchWindowStart": "2026-11-28T05:30:00",
+    "dispatchWindowEnd": "2026-11-28T09:00:00",
+    "targetMandiId": "sehore-mandi"
+  },
+  {
+    "id": "f-102",
+    "name": "Sunita Verma",
+    "village": "Bairagarh",
+    "crop": "Tomato",
+    "quantityKg": 450,
+    "location": { "lat": 23.268, "lng": 77.335 },
+    "dispatchWindowStart": "2026-11-28T06:00:00",
+    "dispatchWindowEnd": "2026-11-28T09:30:00",
+    "targetMandiId": "sehore-mandi"
+  },
+  {
+    "id": "f-103",
+    "name": "Mahesh Yadav",
+    "village": "Berasia",
+    "crop": "Tomato",
+    "quantityKg": 600,
+    "location": { "lat": 23.255, "lng": 77.31 },
+    "dispatchWindowStart": "2026-11-28T11:00:00",
+    "dispatchWindowEnd": "2026-11-28T14:00:00",
+    "targetMandiId": "sehore-mandi"
+  },
+  {
+    "id": "f-104",
+    "name": "Kavita Meena",
+    "village": "Kothri",
+    "crop": "Onion",
+    "quantityKg": 800,
+    "location": { "lat": 23.23, "lng": 77.22 },
+    "dispatchWindowStart": "2026-11-28T06:00:00",
+    "dispatchWindowEnd": "2026-11-28T09:00:00",
+    "targetMandiId": "sehore-mandi"
+  },
+  {
+    "id": "f-105",
+    "name": "Dinesh Thakur",
+    "village": "Nasrullaganj",
+    "crop": "Tomato",
+    "quantityKg": 550,
+    "location": { "lat": 22.72, "lng": 77.28 },
+    "dispatchWindowStart": "2026-11-28T06:00:00",
+    "dispatchWindowEnd": "2026-11-28T09:00:00",
+    "targetMandiId": "sehore-mandi"
+  },
+  {
+    "id": "f-106",
+    "name": "Vikram Singh",
+    "village": "Bilquisganj",
+    "crop": "Tomato",
+    "quantityKg": 3800,
+    "location": { "lat": 23.22, "lng": 77.27 },
+    "dispatchWindowStart": "2026-11-28T06:00:00",
+    "dispatchWindowEnd": "2026-11-28T09:00:00",
+    "targetMandiId": "sehore-mandi"
+  }
+]

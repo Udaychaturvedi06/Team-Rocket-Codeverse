@@ -1,0 +1,25 @@
+{
+  "priceDate": "2026-11-28",
+  "state": "Madhya Pradesh",
+  "sourceNote": "Committed Agmarknet MP baseline snapshot for offline reliability",
+  "crops": {
+    "Tomato": {
+      "bhopal-karond": 2300,
+      "sehore-mandi": 2585,
+      "dewas-mandi": 2700,
+      "indore-choithram": 3050
+    },
+    "Onion": {
+      "bhopal-karond": 1950,
+      "sehore-mandi": 2120,
+      "dewas-mandi": 2250,
+      "indore-choithram": 2480
+    },
+    "Potato": {
+      "bhopal-karond": 1650,
+      "sehore-mandi": 1780,
+      "dewas-mandi": 1860,
+      "indore-choithram": 2050
+    }
+  }
+}

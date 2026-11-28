@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useCallback } from "react";
 import dynamic from "next/dynamic";
+import { motion } from "framer-motion";
 import type { CompareRequest, CompareResponse } from "@/lib/types";
 import { DEFAULT_DEMO_ORIGINS } from "@/lib/config";
 import { FarmerForm } from "@/components/FarmerForm";
@@ -19,8 +20,8 @@ const MandiMap = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="flex h-72 items-center justify-center rounded-xl border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)]">
-        Loading map...
+      <div className="flex h-80 items-center justify-center rounded-2xl border border-[var(--border)] bg-[var(--card)] text-xs text-[var(--muted-foreground)]">
+        Loading interactive mandi map...
       </div>
     ),
   }
@@ -78,12 +79,14 @@ export default function HomePage() {
   return (
     <main className="mx-auto min-h-screen max-w-6xl px-4 py-6 sm:px-6">
       <header className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex items-center gap-2.5">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)]">
-            <Leaf className="h-5 w-5" />
+        <div className="flex items-center gap-3">
+          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] shadow-sm">
+            <Leaf className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-xl font-bold tracking-tight sm:text-2xl">AgriTwin</h1>
+            <h1 className="text-xl font-extrabold tracking-tight sm:text-2xl">
+              AgriTwin
+            </h1>
             <p className="text-xs text-[var(--muted-foreground)]">
               Spoilage-Aware Mandi Intelligence · Madhya Pradesh
             </p>
@@ -105,7 +108,7 @@ export default function HomePage() {
         />
 
         {error && (
-          <div className="rounded-xl border border-red-400 bg-red-50 p-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-300">
+          <div className="rounded-xl border border-red-400 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-300">
             {error}
           </div>
         )}
@@ -121,11 +124,17 @@ export default function HomePage() {
 
             <div className="grid gap-4 md:grid-cols-2">
               {data.results.map((mandi) => (
-                <MandiCard
+                <motion.div
                   key={mandi.mandiId}
-                  mandi={mandi}
-                  isWinner={mandi.mandiName === data.winner.mandiName}
-                />
+                  layout
+                  transition={{ type: "spring", stiffness: 260, damping: 24 }}
+                >
+                  <MandiCard
+                    mandi={mandi}
+                    isWinner={mandi.mandiName === data.winner.mandiName}
+                    meta={data.meta}
+                  />
+                </motion.div>
               ))}
             </div>
 

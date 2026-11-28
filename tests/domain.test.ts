@@ -1,0 +1,234 @@
+import { describe, expect, it } from "vitest";
+import { calculateSpoilage, kgToQuintals } from "@/lib/spoilage";
+import { calculateSoloTransport, selectVehicleClass } from "@/lib/transport";
+import { rankMandis, type MandiCandidateInput } from "@/lib/ranking";
+import { simulatePooling } from "@/lib/pooling";
+import type { Farmer, MandiInfo } from "@/lib/types";
+
+describe("Unit Conversion & Spoilage Model", () => {
+  it("converts kg to quintals accurately", () => {
+    expect(kgToQuintals(500)).toBe(5);
+    expect(kgToQuintals(1250)).toBe(12.5);
+  });
+
+  it("includes NABCONS 11.62% baseline loss for Tomato at 0h", () => {
+    const res = calculateSpoilage("Tomato", 0, 20);
+    expect(res.baselineLossFraction).toBeCloseTo(0.1162, 4);
+    expect(res.journeyLossFraction).toBe(0);
+    expect(res.totalLossFraction).toBeCloseTo(0.1162, 4);
+  });
+
+  it("increases journey spoilage exponentially with +10°C (Q10=2.0)", () => {
+    const cool = calculateSpoilage("Tomato", 4, 20);
+    const hot = calculateSpoilage("Tomato", 4, 30);
+    expect(hot.journeyLossFraction).toBeGreaterThan(cool.journeyLossFraction);
+    expect(hot.totalLossFraction).toBeGreaterThan(cool.totalLossFraction);
+  });
+
+  it("clamps total loss fraction at 0.95", () => {
+    const extreme = calculateSpoilage("Tomato", 200, 50);
+    expect(extreme.totalLossFraction).toBe(0.95);
+  });
+});
+
+describe("Transport Cost Model", () => {
+  it("selects smallest vehicle class that fits the load", () => {
+    expect(selectVehicleClass(500).id).toBe("mini_pickup");
+    expect(selectVehicleClass(1000).id).toBe("mini_pickup");
+    expect(selectVehicleClass(1500).id).toBe("tempo");
+    expect(selectVehicleClass(3200).id).toBe("truck");
+  });
+
+  it("computes solo transport cost as distance * rate + fixedLoadingCharge", () => {
+    // 50 km in Mini Pickup (₹18/km + ₹350) = ₹1250
+    const { cost, vehicleClass } = calculateSoloTransport(50, 500);
+    expect(vehicleClass.id).toBe("mini_pickup");
+    expect(cost).toBe(1250);
+  });
+});
+
+describe("Net Earnings Ranking & Heatwave Re-ranking", () => {
+  const mandis: MandiInfo[] = [
+    {
+      id: "near",
+      name: "Nearest Mandi",
+      district: "Sehore",
+      state: "Madhya Pradesh",
+      lat: 23.2,
+      lng: 77.1,
+      agmarknetMarket: "Sehore",
+    },
+    {
+      id: "mid",
+      name: "Mid Mandi",
+      district: "Bhopal",
+      state: "Madhya Pradesh",
+      lat: 23.29,
+      lng: 77.4,
+      agmarknetMarket: "Bhopal",
+    },
+    {
+      id: "far",
+      name: "Far High-Price Mandi",
+      district: "Indore",
+      state: "Madhya Pradesh",
+      lat: 22.68,
+      lng: 75.85,
+      agmarknetMarket: "Indore",
+    },
+  ];
+
+  const makeCandidates = (tempOffsetC: number): MandiCandidateInput[] => [
+    {
+      mandi: mandis[0],
+      distanceKm: 12,
+      travelHours: 0.35,
+      routingSource: "haversine_fallback",
+      tempC: 30 + tempOffsetC,
+      modalPricePerQuintal: 2200,
+    },
+    {
+      mandi: mandis[1],
+      distanceKm: 40,
+      travelHours: 1.1,
+      routingSource: "haversine_fallback",
+      tempC: 30 + tempOffsetC,
+      modalPricePerQuintal: 2650,
+    },
+    {
+      mandi: mandis[2],
+      distanceKm: 155,
+      travelHours: 4.1,
+      routingSource: "haversine_fallback",
+      tempC: 31 + tempOffsetC,
+      modalPricePerQuintal: 2950,
+    },
+  ];
+
+  it("ranks Mid Mandi #1 over Nearest and Far High-Price Mandi, with accurate waterfall", () => {
+    const { results, winner } = rankMandis({
+      crop: "Tomato",
+      quantityKg: 500,
+      candidates: makeCandidates(0),
+    });
+
+    expect(results[0].mandiId).toBe("mid");
+    expect(results[0].rank).toBe(1);
+    expect(winner.mandiName).toBe("Mid Mandi");
+    expect(winner.extraVsNearest).toBeGreaterThan(0);
+
+    // Waterfall arithmetic check: gross - loss - transport === netEarnings
+    for (const r of results) {
+      expect(r.grossValue - r.lossValue - r.transportCost).toBe(r.netEarnings);
+      expect(r.waterfall).toHaveLength(4);
+    }
+  });
+
+  it("reduces net earnings and can shift winner when +5°C to +10°C hotter", () => {
+    const normal = rankMandis({
+      crop: "Tomato",
+      quantityKg: 500,
+      candidates: makeCandidates(0),
+    });
+    const heatwave = rankMandis({
+      crop: "Tomato",
+      quantityKg: 500,
+      candidates: makeCandidates(10),
+    });
+
+    const normalMid = normal.results.find((r) => r.mandiId === "mid")!;
+    const hotMid = heatwave.results.find((r) => r.mandiId === "mid")!;
+    expect(hotMid.netEarnings).toBeLessThan(normalMid.netEarnings);
+  });
+});
+
+describe("Transport Pooling Simulator", () => {
+  const targetMandi: MandiInfo = {
+    id: "bhopal-karond",
+    name: "Bhopal (Karond Mandi)",
+    district: "Bhopal",
+    state: "Madhya Pradesh",
+    lat: 23.2905,
+    lng: 77.4036,
+    agmarknetMarket: "Bhopal",
+  };
+
+  const userLocation = { lat: 23.2032, lng: 77.0844 }; // Sehore
+
+  const farmers: Farmer[] = [
+    {
+      id: "match-1",
+      name: "Ramesh Patidar",
+      village: "Phanda",
+      crop: "Tomato",
+      quantityKg: 700,
+      location: { lat: 23.24, lng: 77.24 }, // directly on Sehore -> Bhopal route
+      dispatchWindowStart: "2026-11-28T05:30:00",
+      dispatchWindowEnd: "2026-11-28T09:00:00",
+    },
+    {
+      id: "reject-crop",
+      name: "Kavita Meena",
+      village: "Kothri",
+      crop: "Onion",
+      quantityKg: 600,
+      location: { lat: 23.23, lng: 77.2 },
+      dispatchWindowStart: "2026-11-28T06:00:00",
+      dispatchWindowEnd: "2026-11-28T09:00:00",
+    },
+    {
+      id: "reject-time",
+      name: "Mahesh Yadav",
+      village: "Berasia",
+      crop: "Tomato",
+      quantityKg: 500,
+      location: { lat: 23.25, lng: 77.26 },
+      dispatchWindowStart: "2026-11-28T11:00:00",
+      dispatchWindowEnd: "2026-11-28T14:00:00",
+    },
+    {
+      id: "reject-detour",
+      name: "Dinesh Thakur",
+      village: "Nasrullaganj",
+      crop: "Tomato",
+      quantityKg: 500,
+      location: { lat: 22.72, lng: 77.28 }, // far south, huge detour
+      dispatchWindowStart: "2026-11-28T06:00:00",
+      dispatchWindowEnd: "2026-11-28T09:00:00",
+    },
+    {
+      id: "reject-capacity",
+      name: "Vikram Singh",
+      village: "Bilquisganj",
+      crop: "Tomato",
+      quantityKg: 4200, // 500 + 700 + 4200 = 5400 > 5000 max
+      location: { lat: 23.22, lng: 77.22 },
+      dispatchWindowStart: "2026-11-28T06:00:00",
+      dispatchWindowEnd: "2026-11-28T09:00:00",
+    },
+  ];
+
+  it("matches compatible farmers and gives explicit reasons for all 4 rejection rules", () => {
+    const res = simulatePooling({
+      userCrop: "Tomato",
+      userQuantityKg: 500,
+      userLocation,
+      userDispatchTime: "2026-11-28T06:00:00",
+      targetMandi,
+      targetMandiDistanceKm: 42,
+      userSoloCost: 1106,
+      farmers,
+    });
+
+    expect(res.eligible).toBe(true);
+    expect(res.participants).toHaveLength(2); // You + Ramesh
+    expect(res.userSavings).toBeGreaterThan(0);
+
+    expect(res.rejected).toHaveLength(4);
+    const byId = Object.fromEntries(res.rejected.map((r) => [r.farmerId, r.reason]));
+    expect(byId["reject-crop"]).toMatch(/handling group/i);
+    expect(byId["reject-time"]).toMatch(/overlap/i);
+    expect(byId["reject-detour"]).toMatch(/detour/i);
+    expect(byId["reject-capacity"]).toMatch(/capacity/i);
+  });
+});

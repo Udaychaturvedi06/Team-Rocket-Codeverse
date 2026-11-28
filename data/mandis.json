@@ -1,0 +1,38 @@
+[
+  {
+    "id": "bhopal-karond",
+    "name": "Bhopal (Karond Mandi)",
+    "district": "Bhopal",
+    "state": "Madhya Pradesh",
+    "lat": 23.2905,
+    "lng": 77.4036,
+    "agmarknetMarket": "Bhopal"
+  },
+  {
+    "id": "sehore-mandi",
+    "name": "Sehore Mandi",
+    "district": "Sehore",
+    "state": "Madhya Pradesh",
+    "lat": 23.2032,
+    "lng": 77.0844,
+    "agmarknetMarket": "Sehore"
+  },
+  {
+    "id": "dewas-mandi",
+    "name": "Dewas Mandi",
+    "district": "Dewas",
+    "state": "Madhya Pradesh",
+    "lat": 22.9676,
+    "lng": 76.0534,
+    "agmarknetMarket": "Dewas"
+  },
+  {
+    "id": "indore-choithram",
+    "name": "Indore (Choithram Mandi)",
+    "district": "Indore",
+    "state": "Madhya Pradesh",
+    "lat": 22.6812,
+    "lng": 75.8535,
+    "agmarknetMarket": "Indore"
+  }
+]

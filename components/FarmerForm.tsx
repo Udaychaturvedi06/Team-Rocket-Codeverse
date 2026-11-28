@@ -2,7 +2,7 @@
 
 import type { CompareRequest } from "@/lib/types";
 import { DEFAULT_DEMO_ORIGINS } from "@/lib/config";
-import { Sprout, MapPin, Scale, Clock } from "lucide-react";
+import { Sprout, MapPin, Scale, Clock, ArrowRight } from "lucide-react";
 
 interface FarmerFormProps {
   value: CompareRequest;
@@ -11,6 +11,8 @@ interface FarmerFormProps {
   loading?: boolean;
 }
 
+const QUANTITY_PRESETS = [250, 500, 1000, 2000];
+
 export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormProps) {
   return (
     <form
@@ -18,33 +20,49 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
         e.preventDefault();
         onSubmit();
       }}
-      className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-xs"
+      className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm sm:p-5"
     >
-      <div className="mb-3 flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-base font-semibold">
-          <Sprout className="h-4 w-4 text-[var(--primary)]" />
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+        <h2 className="flex items-center gap-2 text-base font-bold tracking-tight">
+          <Sprout className="h-5 w-5 text-[var(--primary)]" />
           Harvest &amp; Dispatch Details
         </h2>
-        <span className="rounded-full bg-[var(--secondary)] px-2.5 py-0.5 text-xs font-medium text-[var(--secondary-foreground)]">
-          Phase 0 Shell
-        </span>
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="text-xs text-[var(--muted-foreground)]">Quick load:</span>
+          {QUANTITY_PRESETS.map((kg) => (
+            <button
+              key={kg}
+              type="button"
+              onClick={() => onChange({ ...value, quantityKg: kg })}
+              className={`rounded-md px-2 py-0.5 text-xs font-semibold transition ${
+                value.quantityKg === kg
+                  ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                  : "bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80"
+              }`}
+            >
+              {kg} kg
+            </button>
+          ))}
+        </div>
       </div>
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <label className="flex flex-col gap-1 text-xs font-medium text-[var(--muted-foreground)]">
-          Crop
+        <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--muted-foreground)]">
+          <span className="flex items-center gap-1">
+            <Sprout className="h-3.5 w-3.5" /> Crop
+          </span>
           <select
             value={value.crop}
             onChange={(e) => onChange({ ...value, crop: e.target.value })}
-            className="h-9 rounded-lg border border-[var(--input)] bg-[var(--background)] px-2.5 text-sm text-[var(--foreground)]"
+            className="h-10 rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
           >
-            <option value="Tomato">Tomato</option>
-            <option value="Onion">Onion</option>
-            <option value="Potato">Potato</option>
+            <option value="Tomato">Tomato (Perishable)</option>
+            <option value="Onion">Onion (Semi-perishable)</option>
+            <option value="Potato">Potato (Semi-perishable)</option>
           </select>
         </label>
 
-        <label className="flex flex-col gap-1 text-xs font-medium text-[var(--muted-foreground)]">
+        <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--muted-foreground)]">
           <span className="flex items-center gap-1">
             <Scale className="h-3.5 w-3.5" /> Quantity (kg)
           </span>
@@ -55,15 +73,15 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
             step={50}
             value={value.quantityKg}
             onChange={(e) =>
-              onChange({ ...value, quantityKg: Number(e.target.value) || 500 })
+              onChange({ ...value, quantityKg: Math.max(50, Number(e.target.value) || 500) })
             }
-            className="h-9 rounded-lg border border-[var(--input)] bg-[var(--background)] px-2.5 text-sm text-[var(--foreground)]"
+            className="h-10 rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
           />
         </label>
 
-        <label className="flex flex-col gap-1 text-xs font-medium text-[var(--muted-foreground)]">
+        <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--muted-foreground)]">
           <span className="flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5" /> Origin (MP)
+            <MapPin className="h-3.5 w-3.5" /> Origin (Madhya Pradesh)
           </span>
           <select
             value={`${value.location.lat},${value.location.lng}`}
@@ -71,7 +89,7 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
               const [lat, lng] = e.target.value.split(",").map(Number);
               onChange({ ...value, location: { lat, lng } });
             }}
-            className="h-9 rounded-lg border border-[var(--input)] bg-[var(--background)] px-2.5 text-sm text-[var(--foreground)]"
+            className="h-10 rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
           >
             {DEFAULT_DEMO_ORIGINS.map((loc) => (
               <option key={loc.name} value={`${loc.lat},${loc.lng}`}>
@@ -81,7 +99,7 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
           </select>
         </label>
 
-        <label className="flex flex-col gap-1 text-xs font-medium text-[var(--muted-foreground)]">
+        <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--muted-foreground)]">
           <span className="flex items-center gap-1">
             <Clock className="h-3.5 w-3.5" /> Dispatch Time
           </span>
@@ -89,18 +107,22 @@ export function FarmerForm({ value, onChange, onSubmit, loading }: FarmerFormPro
             type="datetime-local"
             value={value.dispatchTime.slice(0, 16)}
             onChange={(e) => onChange({ ...value, dispatchTime: e.target.value })}
-            className="h-9 rounded-lg border border-[var(--input)] bg-[var(--background)] px-2.5 text-sm text-[var(--foreground)]"
+            className="h-10 rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
           />
         </label>
       </div>
 
-      <div className="mt-3 flex justify-end">
+      <div className="mt-4 flex items-center justify-between gap-2">
+        <p className="text-xs text-[var(--muted-foreground)]">
+          {(value.quantityKg / 100).toFixed(2)} quintals · Ranked by Net Earnings after spoilage &amp; transport
+        </p>
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex h-9 items-center rounded-lg bg-[var(--primary)] px-4 text-sm font-medium text-[var(--primary-foreground)] transition hover:opacity-90 disabled:opacity-50"
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition hover:opacity-90 disabled:opacity-50"
         >
-          {loading ? "Comparing Mandis..." : "Compare Mandis"}
+          {loading ? "Calculating..." : "Compare Mandis"}
+          <ArrowRight className="h-4 w-4" />
         </button>
       </div>
     </form>

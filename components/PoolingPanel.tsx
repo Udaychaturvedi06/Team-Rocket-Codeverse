@@ -1,75 +1,172 @@
 "use client";
 
+import { useState } from "react";
 import type { PoolingResult } from "@/lib/types";
-import { Users, CheckCircle2, XCircle } from "lucide-react";
+import {
+  Users,
+  CheckCircle2,
+  XCircle,
+  Truck,
+  ChevronDown,
+  ChevronUp,
+  PiggyBank,
+} from "lucide-react";
 
 interface PoolingPanelProps {
   pooling: PoolingResult;
 }
 
 export function PoolingPanel({ pooling }: PoolingPanelProps) {
+  const [showRejected, setShowRejected] = useState(true);
+
+  const soloPct =
+    pooling.userSoloCost > 0
+      ? 100
+      : 0;
+  const pooledPct =
+    pooling.userSoloCost > 0
+      ? Math.min(100, Math.round((pooling.userPooledCost / pooling.userSoloCost) * 100))
+      : 0;
+
   return (
-    <div className="rounded-xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-xs">
+    <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm sm:p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h3 className="flex items-center gap-2 text-base font-semibold">
-          <Users className="h-4 w-4 text-[var(--primary)]" />
-          Transport Pooling Simulator ({pooling.targetMandiName})
-        </h3>
-        <span className="rounded-full bg-[var(--secondary)] px-3 py-0.5 text-xs font-semibold text-[var(--primary)]">
-          Save ₹{pooling.userSavings.toLocaleString("en-IN")} · {pooling.utilizationPct}% truck fill
+        <div>
+          <h3 className="flex items-center gap-2 text-base font-bold sm:text-lg">
+            <Users className="h-5 w-5 text-[var(--primary)]" />
+            Transport Pooling Simulator
+          </h3>
+          <p className="text-xs text-[var(--muted-foreground)]">
+            Target: {pooling.targetMandiName} · {pooling.vehicleClass}
+          </p>
+        </div>
+
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary)] px-3.5 py-1 text-xs font-bold text-[var(--primary-foreground)]">
+          <PiggyBank className="h-3.5 w-3.5" />
+          You Save ₹{pooling.userSavings.toLocaleString("en-IN")}
         </span>
       </div>
 
-      <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-[var(--muted)]">
-        <div
-          className="h-full bg-[var(--primary)] transition-all"
-          style={{ width: `${pooling.utilizationPct}%` }}
-        />
-      </div>
-      <p className="mt-1 text-xs text-[var(--muted-foreground)]">
-        {pooling.vehicleClass}: {pooling.totalLoadKg} / {pooling.vehicleCapacityKg} kg · Solo ₹
-        {pooling.userSoloCost} → Pooled ₹{pooling.userPooledCost}
-      </p>
+      {/* Truck Fill & Solo vs Pooled Cost Bars */}
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
+        <div className="rounded-xl bg-[var(--muted)] p-3.5">
+          <div className="flex items-center justify-between text-xs font-semibold">
+            <span className="flex items-center gap-1.5">
+              <Truck className="h-4 w-4 text-[var(--primary)]" />
+              Truck Capacity Fill
+            </span>
+            <span>
+              {pooling.totalLoadKg.toLocaleString("en-IN")} /{" "}
+              {pooling.vehicleCapacityKg.toLocaleString("en-IN")} kg ({pooling.utilizationPct}%)
+            </span>
+          </div>
+          <div className="mt-2 h-3 w-full overflow-hidden rounded-full bg-[var(--background)]">
+            <div
+              className="h-full rounded-full bg-[var(--primary)] transition-all duration-300"
+              style={{ width: `${pooling.utilizationPct}%` }}
+            />
+          </div>
+        </div>
 
-      <div className="mt-4 grid gap-3 md:grid-cols-2">
+        <div className="rounded-xl bg-[var(--muted)] p-3.5 text-xs">
+          <p className="font-semibold">Your Transport Cost: Solo vs. Pooled</p>
+          <div className="mt-2 space-y-1.5">
+            <div className="flex items-center gap-2">
+              <span className="w-12 text-[var(--muted-foreground)]">Solo</span>
+              <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--background)]">
+                <div
+                  className="h-full rounded-full bg-rose-500/80"
+                  style={{ width: `${soloPct}%` }}
+                />
+              </div>
+              <span className="w-16 text-right font-bold">
+                ₹{pooling.userSoloCost.toLocaleString("en-IN")}
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="w-12 text-[var(--muted-foreground)]">Pooled</span>
+              <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--background)]">
+                <div
+                  className="h-full rounded-full bg-emerald-500"
+                  style={{ width: `${pooledPct}%` }}
+                />
+              </div>
+              <span className="w-16 text-right font-bold text-emerald-600 dark:text-emerald-400">
+                ₹{pooling.userPooledCost.toLocaleString("en-IN")}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Matched & Rejected Lists */}
+      <div className="mt-4 grid gap-4 md:grid-cols-2">
         <div>
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
-            Matched Pool ({pooling.participants.length})
+          <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
+            Matched Pool ({pooling.participants.length} Farmers)
           </h4>
-          <ul className="space-y-1.5 text-xs">
+          <ul className="space-y-2 text-xs">
             {pooling.participants.map((p) => (
               <li
                 key={p.farmerId}
-                className="flex items-center justify-between rounded-lg bg-[var(--muted)] px-2.5 py-1.5"
+                className="flex items-center justify-between gap-2 rounded-xl border border-[var(--border)] bg-[var(--background)] px-3 py-2"
               >
-                <span className="flex items-center gap-1.5 font-medium">
-                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                  {p.name} ({p.village}) · {p.quantityKg} kg
-                </span>
-                <span className="font-semibold">₹{p.allocatedCost}</span>
+                <div className="flex items-start gap-2">
+                  <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-500" />
+                  <div>
+                    <p className="font-semibold text-[var(--foreground)]">
+                      {p.name} ({p.village})
+                    </p>
+                    <p className="text-[11px] text-[var(--muted-foreground)]">
+                      {p.quantityKg} kg · {p.detourKm > 0 ? `+${p.detourKm} km detour` : "Origin"}
+                    </p>
+                  </div>
+                </div>
+                <div className="text-right">
+                  <p className="font-bold">₹{p.allocatedCost.toLocaleString("en-IN")}</p>
+                  <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                    Saves ₹{p.savings.toLocaleString("en-IN")}
+                  </p>
+                </div>
               </li>
             ))}
           </ul>
         </div>
 
         <div>
-          <h4 className="mb-2 text-xs font-semibold uppercase tracking-wide text-[var(--muted-foreground)]">
-            Rejected Farmers ({pooling.rejected.length})
-          </h4>
-          <ul className="space-y-1.5 text-xs">
-            {pooling.rejected.map((r) => (
-              <li
-                key={r.farmerId}
-                className="rounded-lg bg-[var(--muted)] px-2.5 py-1.5"
-              >
-                <div className="flex items-center gap-1.5 font-medium">
-                  <XCircle className="h-3.5 w-3.5 text-amber-600" />
-                  {r.name} ({r.village}) · {r.quantityKg} kg
-                </div>
-                <p className="mt-0.5 pl-5 text-[var(--muted-foreground)]">{r.reason}</p>
-              </li>
-            ))}
-          </ul>
+          <button
+            type="button"
+            onClick={() => setShowRejected((prev) => !prev)}
+            className="mb-2 flex w-full items-center justify-between text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+          >
+            <span>Rejected Farmers ({pooling.rejected.length})</span>
+            {showRejected ? (
+              <ChevronUp className="h-4 w-4" />
+            ) : (
+              <ChevronDown className="h-4 w-4" />
+            )}
+          </button>
+
+          {showRejected && (
+            <ul className="space-y-2 text-xs">
+              {pooling.rejected.map((r) => (
+                <li
+                  key={r.farmerId}
+                  className="rounded-xl border border-[var(--border)] bg-[var(--muted)]/60 px-3 py-2"
+                >
+                  <div className="flex items-center gap-2 font-semibold text-[var(--foreground)]">
+                    <XCircle className="h-4 w-4 shrink-0 text-amber-500" />
+                    <span>
+                      {r.name} ({r.village}) · {r.quantityKg} kg {r.crop}
+                    </span>
+                  </div>
+                  <p className="mt-0.5 pl-6 text-[11px] text-[var(--muted-foreground)]">
+                    {r.reason}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       </div>
     </div>
