@@ -1,0 +1,55 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --background: #f7f9f4;
+  --foreground: #142216;
+  --card: #ffffff;
+  --card-foreground: #142216;
+  --popover: #ffffff;
+  --popover-foreground: #142216;
+  --primary: #1f6f3d;
+  --primary-foreground: #ffffff;
+  --secondary: #eaf1e4;
+  --secondary-foreground: #1c3522;
+  --muted: #eef3ea;
+  --muted-foreground: #546958;
+  --accent: #d97706;
+  --accent-foreground: #ffffff;
+  --destructive: #c2410c;
+  --destructive-foreground: #ffffff;
+  --border: #d7e2d0;
+  --input: #d7e2d0;
+  --ring: #1f6f3d;
+  --radius: 0.75rem;
+}
+
+.dark {
+  --background: #0d160f;
+  --foreground: #eef5ee;
+  --card: #142117;
+  --card-foreground: #eef5ee;
+  --popover: #142117;
+  --popover-foreground: #eef5ee;
+  --primary: #34a85a;
+  --primary-foreground: #07140b;
+  --secondary: #1d2e21;
+  --secondary-foreground: #d8ebd9;
+  --muted: #1a2a1e;
+  --muted-foreground: #96b09a;
+  --accent: #f59e0b;
+  --accent-foreground: #141004;
+  --destructive: #ea580c;
+  --destructive-foreground: #ffffff;
+  --border: #253a2a;
+  --input: #253a2a;
+  --ring: #34a85a;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+}
