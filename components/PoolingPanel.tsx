@@ -18,34 +18,35 @@ interface PoolingPanelProps {
   lang?: Lang;
 }
 
+export function PoolingPanel({ pooling }: PoolingPanelProps) {
+  const [showRejected, setShowRejected] = useState(false);
 export function PoolingPanel({ pooling, lang = "en" }: PoolingPanelProps) {
   const t = UI_TEXT[lang];
   const [showRejected, setShowRejected] = useState(true);
 
-  const soloPct =
-    pooling.userSoloCost > 0
-      ? 100
-      : 0;
+  const soloPct = pooling.userSoloCost > 0 ? 100 : 0;
   const pooledPct =
     pooling.userSoloCost > 0
       ? Math.min(100, Math.round((pooling.userPooledCost / pooling.userSoloCost) * 100))
       : 0;
 
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm sm:p-5">
+    <div className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="flex items-center gap-2 text-base font-bold sm:text-lg">
             <Users className="h-5 w-5 text-[var(--primary)]" />
             {t.poolingTitle}
           </h3>
+          <p className="font-mono-tabular text-xs text-[var(--muted-foreground)]">
+            Target: {pooling.targetMandiName} · {pooling.vehicleClass}
           <p className="text-xs text-[var(--muted-foreground)]">
             {pooling.targetMandiName} ·{" "}
             {pooling.vehicleList?.length ? pooling.vehicleList.join(" + ") : pooling.vehicleClass}
           </p>
         </div>
 
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary)] px-3.5 py-1 text-xs font-bold text-[var(--primary-foreground)]">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary)] px-3.5 py-1 font-mono-tabular text-xs font-bold text-[var(--primary-foreground)]">
           <PiggyBank className="h-3.5 w-3.5" />
           {t.youSave} ₹{pooling.userSavings.toLocaleString("en-IN")}
         </span>
@@ -59,7 +60,7 @@ export function PoolingPanel({ pooling, lang = "en" }: PoolingPanelProps) {
               <Truck className="h-4 w-4 text-[var(--primary)]" />
               {t.truckFill}
             </span>
-            <span>
+            <span className="font-mono-tabular">
               {pooling.totalLoadKg.toLocaleString("en-IN")} /{" "}
               {pooling.vehicleCapacityKg.toLocaleString("en-IN")} kg ({pooling.utilizationPct}%)
             </span>
@@ -83,7 +84,7 @@ export function PoolingPanel({ pooling, lang = "en" }: PoolingPanelProps) {
                   style={{ width: `${soloPct}%` }}
                 />
               </div>
-              <span className="w-16 text-right font-bold">
+              <span className="w-16 text-right font-mono-tabular font-bold">
                 ₹{pooling.userSoloCost.toLocaleString("en-IN")}
               </span>
             </div>
@@ -95,7 +96,7 @@ export function PoolingPanel({ pooling, lang = "en" }: PoolingPanelProps) {
                   style={{ width: `${pooledPct}%` }}
                 />
               </div>
-              <span className="w-16 text-right font-bold text-emerald-600 dark:text-emerald-400">
+              <span className="w-16 text-right font-mono-tabular font-bold text-emerald-600 dark:text-emerald-400">
                 ₹{pooling.userPooledCost.toLocaleString("en-IN")}
               </span>
             </div>
@@ -121,14 +122,16 @@ export function PoolingPanel({ pooling, lang = "en" }: PoolingPanelProps) {
                     <p className="font-semibold text-[var(--foreground)]">
                       {p.name} ({p.village})
                     </p>
-                    <p className="text-[11px] text-[var(--muted-foreground)]">
+                    <p className="font-mono-tabular text-[11px] text-[var(--muted-foreground)]">
                       {p.quantityKg} kg · {p.detourKm > 0 ? `+${p.detourKm} km detour` : "Origin"}
                     </p>
                   </div>
                 </div>
                 <div className="text-right">
-                  <p className="font-bold">₹{p.allocatedCost.toLocaleString("en-IN")}</p>
-                  <p className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                  <p className="font-mono-tabular font-bold">
+                    ₹{p.allocatedCost.toLocaleString("en-IN")}
+                  </p>
+                  <p className="font-mono-tabular text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
                     Saves ₹{p.savings.toLocaleString("en-IN")}
                   </p>
                 </div>
@@ -141,7 +144,7 @@ export function PoolingPanel({ pooling, lang = "en" }: PoolingPanelProps) {
           <button
             type="button"
             onClick={() => setShowRejected((prev) => !prev)}
-            className="mb-2 flex w-full items-center justify-between text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+            className="mb-2 flex w-full cursor-pointer items-center justify-between rounded-lg py-1 text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] transition hover:text-[var(--foreground)]"
           >
             <span>
               {t.rejectedFarmers} ({pooling.rejected.length})
@@ -153,7 +156,7 @@ export function PoolingPanel({ pooling, lang = "en" }: PoolingPanelProps) {
             )}
           </button>
 
-          {showRejected && (
+          {showRejected ? (
             <ul className="space-y-2 text-xs">
               {pooling.rejected.map((r) => (
                 <li
@@ -172,6 +175,11 @@ export function PoolingPanel({ pooling, lang = "en" }: PoolingPanelProps) {
                 </li>
               ))}
             </ul>
+          ) : (
+            <p className="rounded-xl border border-dashed border-[var(--border)] px-3 py-3 text-xs text-[var(--muted-foreground)]">
+              {pooling.rejected.length} nearby farmers excluded due to crop compatibility,
+              dispatch window, or detour limit (&gt;18 km). Click above to inspect reasons.
+            </p>
           )}
         </div>
       </div>

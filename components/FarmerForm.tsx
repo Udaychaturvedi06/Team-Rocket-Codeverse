@@ -57,11 +57,13 @@ export function FarmerForm({
         e.preventDefault();
         onSubmit();
       }}
-      className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm sm:p-5"
+      className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 shadow-sm"
     >
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 text-base font-bold tracking-tight">
+        <h3 className="flex items-center gap-2 text-base font-bold tracking-tight">
           <Sprout className="h-5 w-5 text-[var(--primary)]" />
+          Harvest &amp; Dispatch Details
+        </h3>
           {t.formTitle}
         </h2>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -71,7 +73,7 @@ export function FarmerForm({
               key={kg}
               type="button"
               onClick={() => onChange({ ...value, quantityKg: kg })}
-              className={`rounded-md px-2 py-0.5 text-xs font-semibold transition ${
+              className={`cursor-pointer rounded-md px-2.5 py-1 font-mono-tabular text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] ${
                 value.quantityKg === kg
                   ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
                   : "bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-80"
@@ -116,7 +118,7 @@ export function FarmerForm({
           <select
             value={value.crop}
             onChange={(e) => onChange({ ...value, crop: e.target.value })}
-            className="h-10 rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+            className="h-10 cursor-pointer rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
           >
             <option value="Tomato">Tomato (Perishable)</option>
             <option value="Onion">Onion (Semi-perishable)</option>
@@ -140,7 +142,7 @@ export function FarmerForm({
                 quantityKg: Math.max(50, Number(e.target.value) || 500),
               })
             }
-            className="h-10 rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+            className="h-10 rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 font-mono-tabular text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
           />
         </label>
 
@@ -160,6 +162,7 @@ export function FarmerForm({
                 state: "Madhya Pradesh",
               });
             }}
+            className="h-10 cursor-pointer rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
             className="h-10 rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)] disabled:opacity-50"
           >
             {DEFAULT_DEMO_ORIGINS.map((loc) => (
@@ -178,12 +181,14 @@ export function FarmerForm({
             type="datetime-local"
             value={value.dispatchTime.slice(0, 16)}
             onChange={(e) => onChange({ ...value, dispatchTime: e.target.value })}
-            className="h-10 rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
+            className="h-10 rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 font-mono-tabular text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
           />
         </label>
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <p className="font-mono-tabular text-xs text-[var(--muted-foreground)]">
+          {(value.quantityKg / 100).toFixed(2)} quintals · Ranked by Net Earnings after spoilage &amp; transport
         <p className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
           {loading && isDynamicSearch ? (
             <>
@@ -199,7 +204,7 @@ export function FarmerForm({
         <button
           type="submit"
           disabled={loading}
-          className="inline-flex h-10 items-center gap-2 rounded-lg bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition hover:opacity-90 disabled:opacity-50"
+          className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-lg bg-[var(--primary)] px-5 text-sm font-semibold text-[var(--primary-foreground)] shadow-xs transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] disabled:opacity-50"
         >
           {loading ? t.calculatingBtn : isDynamicSearch ? t.searchCompareBtn : t.compareBtn}
           <ArrowRight className="h-4 w-4" />

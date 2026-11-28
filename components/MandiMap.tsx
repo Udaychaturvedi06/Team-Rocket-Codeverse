@@ -31,7 +31,7 @@ function createPinIcon(label: string, variant: "origin" | "winner" | "other") {
     className: "agritwin-map-pin",
     html: `<div style="display:flex;align-items:center;justify-content:center;padding:2px 8px;border-radius:9999px;background:${bg};color:#fff;font-size:11px;font-weight:700;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,0.35);white-space:nowrap;">${label}</div>`,
     iconSize: [0, 0],
-    iconAnchor: [20, 12],
+    iconAnchor: variant === "origin" ? [22, 26] : [16, 4],
   });
 }
 

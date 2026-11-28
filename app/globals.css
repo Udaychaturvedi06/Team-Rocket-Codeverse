@@ -4,52 +4,104 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  --background: #f7f9f4;
-  --foreground: #142216;
+  --background: #f4f7f2;
+  --foreground: #0d1710;
   --card: #ffffff;
-  --card-foreground: #142216;
+  --card-foreground: #0d1710;
   --popover: #ffffff;
-  --popover-foreground: #142216;
-  --primary: #1f6f3d;
+  --popover-foreground: #0d1710;
+  --primary: #15803d;
   --primary-foreground: #ffffff;
-  --secondary: #eaf1e4;
-  --secondary-foreground: #1c3522;
-  --muted: #eef3ea;
-  --muted-foreground: #546958;
+  --secondary: #e7efe2;
+  --secondary-foreground: #142b1a;
+  --muted: #ecf2e8;
+  --muted-foreground: #4c6251;
   --accent: #d97706;
   --accent-foreground: #ffffff;
   --destructive: #c2410c;
   --destructive-foreground: #ffffff;
-  --border: #d7e2d0;
-  --input: #d7e2d0;
-  --ring: #1f6f3d;
-  --radius: 0.75rem;
+  --border: #d0dec9;
+  --input: #d0dec9;
+  --ring: #15803d;
+  --radius: 0.875rem;
 }
 
 .dark {
-  --background: #0d160f;
-  --foreground: #eef5ee;
-  --card: #142117;
-  --card-foreground: #eef5ee;
-  --popover: #142117;
-  --popover-foreground: #eef5ee;
-  --primary: #34a85a;
-  --primary-foreground: #07140b;
-  --secondary: #1d2e21;
-  --secondary-foreground: #d8ebd9;
-  --muted: #1a2a1e;
-  --muted-foreground: #96b09a;
+  --background: #080e0a;
+  --foreground: #f4f7f2;
+  --card: #101a13;
+  --card-foreground: #f4f7f2;
+  --popover: #101a13;
+  --popover-foreground: #f4f7f2;
+  --primary: #22c55e;
+  --primary-foreground: #041208;
+  --secondary: #16251b;
+  --secondary-foreground: #dcf0e1;
+  --muted: #132017;
+  --muted-foreground: #96ad9b;
   --accent: #f59e0b;
-  --accent-foreground: #141004;
+  --accent-foreground: #140d02;
   --destructive: #ea580c;
   --destructive-foreground: #ffffff;
-  --border: #253a2a;
-  --input: #253a2a;
-  --ring: #34a85a;
+  --border: #1e3124;
+  --input: #1e3124;
+  --ring: #22c55e;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
   background-color: var(--background);
   color: var(--foreground);
   font-family: var(--font-sans), system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+.font-display {
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono), ui-monospace, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Branded selection & focus */
+::selection {
+  background-color: color-mix(in srgb, var(--primary) 28%, transparent);
+  color: var(--foreground);
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--background);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted-foreground);
+}
+
+/* Dark mode Leaflet map tile adaptation */
+.dark .leaflet-tile-pane {
+  filter: invert(100%) hue-rotate(180deg) brightness(92%) contrast(92%) saturate(85%);
+}
+.dark .leaflet-control-attribution {
+  background: rgba(16, 26, 19, 0.85) !important;
+  color: #96ad9b !important;
+}
+.dark .leaflet-control-attribution a {
+  color: #22c55e !important;
 }
