@@ -37,8 +37,6 @@ export function PoolingPanel({ pooling, lang = "en" }: PoolingPanelProps) {
             {t.poolingTitle}
           </h3>
           <p className="font-mono-tabular text-xs text-[var(--muted-foreground)]">
-            Target: {pooling.targetMandiName} · {pooling.vehicleClass}
-          <p className="text-xs text-[var(--muted-foreground)]">
             {pooling.targetMandiName} ·{" "}
             {pooling.vehicleList?.length ? pooling.vehicleList.join(" + ") : pooling.vehicleClass}
           </p>

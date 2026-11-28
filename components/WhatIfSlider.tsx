@@ -33,9 +33,7 @@ export function WhatIfSlider({
 
   return (
     <div
-      className={`flex h-full flex-col justify-between rounded-2xl border p-5 shadow-sm transition ${
-        isHeatwave
-      className={`rounded-2xl border p-4 shadow-sm transition sm:p-5 ${
+      className={`flex h-full flex-col justify-between rounded-2xl border p-4 shadow-sm transition sm:p-5 ${
         tempOffsetC >= 5
           ? "border-amber-500/60 bg-amber-500/10"
           : isCooler
@@ -61,19 +59,10 @@ export function WhatIfSlider({
             )}
           </div>
           <div>
-            <h3 className="text-sm font-bold sm:text-base">
-              Heatwave Stress Test
-            </h3>
-            <p className="text-xs text-[var(--muted-foreground)]">
-              Offset:{" "}
-              <span className="font-mono-tabular font-bold text-[var(--foreground)]">
-                {tempOffsetC >= 0 ? `+${tempOffsetC}°C` : `${tempOffsetC}°C`}
-              </span>
-              {isHeatwave && " · Q10 stress active"}
             <h3 className="text-sm font-bold sm:text-base">{t.heatTitle}</h3>
             <p className="text-xs text-[var(--muted-foreground)]">
               Ambient transit offset:{" "}
-              <span className="font-bold text-[var(--foreground)]">
+              <span className="font-mono-tabular font-bold text-[var(--foreground)]">
                 {tempOffsetC > 0 ? `+${tempOffsetC}°C` : `${tempOffsetC}°C`}
               </span>
               {tempOffsetC >= 5 && " · Heatwave stress active (faster Q10 spoilage)"}
@@ -84,32 +73,6 @@ export function WhatIfSlider({
           </div>
         </div>
 
-        <button
-          type="button"
-          onClick={() => onChange(isHeatwave ? 0 : 5)}
-          className={`inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-xl px-3.5 text-xs font-bold shadow-xs transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] ${
-            isHeatwave
-              ? "bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85"
-              : "bg-amber-500 text-white hover:bg-amber-600"
-          }`}
-        >
-          {isHeatwave ? (
-            <>
-              <RotateCcw className="h-3.5 w-3.5" />
-              Reset (0°C)
-            </>
-          ) : (
-            <>
-              <Flame className="h-3.5 w-3.5" />
-              +5°C Heatwave
-            </>
-          )}
-        </button>
-      </div>
-
-      <div className="mt-4 flex items-center gap-3">
-        <span className="font-mono-tabular text-xs font-medium text-[var(--muted-foreground)]">
-          -5°C
         <div className="flex items-center gap-2">
           <button
             type="button"
@@ -143,8 +106,8 @@ export function WhatIfSlider({
         </div>
       </div>
 
-      <div className="mt-3 flex items-center gap-3">
-        <span className="text-xs font-medium text-[var(--muted-foreground)]">
+      <div className="mt-4 flex items-center gap-3">
+        <span className="font-mono-tabular text-xs font-medium text-[var(--muted-foreground)]">
           {MIN_TEMP_OFFSET}°C
         </span>
         <input
@@ -158,8 +121,6 @@ export function WhatIfSlider({
           className="h-2 w-full cursor-pointer accent-amber-500"
         />
         <span className="font-mono-tabular text-xs font-medium text-[var(--muted-foreground)]">
-          +10°C
-        <span className="text-xs font-medium text-[var(--muted-foreground)]">
           +{MAX_TEMP_OFFSET}°C
         </span>
       </div>

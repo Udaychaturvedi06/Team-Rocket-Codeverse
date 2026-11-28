@@ -62,10 +62,8 @@ export function FarmerForm({
       <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
         <h3 className="flex items-center gap-2 text-base font-bold tracking-tight">
           <Sprout className="h-5 w-5 text-[var(--primary)]" />
-          Harvest &amp; Dispatch Details
-        </h3>
           {t.formTitle}
-        </h2>
+        </h3>
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-xs text-[var(--muted-foreground)]">{t.quickLoad}</span>
           {QUANTITY_PRESETS.map((kg) => (
@@ -162,8 +160,7 @@ export function FarmerForm({
                 state: "Madhya Pradesh",
               });
             }}
-            className="h-10 cursor-pointer rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
-            className="h-10 rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)] disabled:opacity-50"
+            className="h-10 cursor-pointer rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)] disabled:opacity-50"
           >
             {DEFAULT_DEMO_ORIGINS.map((loc) => (
               <option key={loc.name} value={`${loc.lat},${loc.lng}`}>
@@ -187,9 +184,7 @@ export function FarmerForm({
       </div>
 
       <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <p className="font-mono-tabular text-xs text-[var(--muted-foreground)]">
-          {(value.quantityKg / 100).toFixed(2)} quintals · Ranked by Net Earnings after spoilage &amp; transport
-        <p className="flex items-center gap-2 text-xs text-[var(--muted-foreground)]">
+        <p className="flex items-center gap-2 font-mono-tabular text-xs text-[var(--muted-foreground)]">
           {loading && isDynamicSearch ? (
             <>
               <Loader2 className="h-3.5 w-3.5 animate-spin text-[var(--primary)]" />

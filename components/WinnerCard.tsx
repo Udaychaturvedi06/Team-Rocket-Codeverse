@@ -51,9 +51,6 @@ export function WinnerCard({
             <Award className="h-5 w-5" />
           </div>
           <div className="min-w-0">
-            <p className="text-xs font-semibold text-[var(--muted-foreground)]">
-              Recommended Mandi
-          <div>
             <p className="text-xs font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
               {t.winnerTag}
             </p>
@@ -63,27 +60,6 @@ export function WinnerCard({
           </div>
         </div>
 
-        <motion.div
-          key={winner.extraVsNearest}
-          initial={{ scale: 0.94 }}
-          animate={{ scale: 1 }}
-          transition={{ type: "spring", stiffness: 280, damping: 20 }}
-          className="flex shrink-0 items-center gap-2 rounded-xl bg-[var(--primary)] px-4 py-2 text-[var(--primary-foreground)] shadow-xs"
-        >
-          <TrendingUp className="h-4 w-4 shrink-0" />
-          <div className="text-right">
-            <p className="font-mono-tabular text-lg font-bold leading-none sm:text-xl">
-              {winner.extraVsNearest > 0
-                ? `+₹${winner.extraVsNearest.toLocaleString("en-IN")}`
-                : "Best Local"}
-            </p>
-            <p className="mt-0.5 text-[11px] font-medium opacity-90">
-              {winner.extraVsNearest > 0
-                ? "extra vs nearest mandi"
-                : "nearest mandi is #1"}
-            </p>
-          </div>
-        </motion.div>
         <div className="flex flex-wrap items-center gap-2.5">
           <motion.div
             key={winner.extraVsNearest}
