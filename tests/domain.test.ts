@@ -1,8 +1,13 @@
 import { describe, expect, it } from "vitest";
 import { calculateSpoilage, kgToQuintals } from "@/lib/spoilage";
-import { calculateSoloTransport, selectVehicleClass } from "@/lib/transport";
+import {
+  calculateSoloTransport,
+  selectVehicleClass,
+  selectVehicleCombination,
+} from "@/lib/transport";
 import { rankMandis, type MandiCandidateInput } from "@/lib/ranking";
-import { simulatePooling } from "@/lib/pooling";
+import { parseDispatchMs, simulatePooling } from "@/lib/pooling";
+import { getCachedMandiPrices } from "@/lib/mandi/cache";
 import type { Farmer, MandiInfo } from "@/lib/types";
 
 describe("Unit Conversion & Spoilage Model", () => {
@@ -44,6 +49,64 @@ describe("Transport Cost Model", () => {
     const { cost, vehicleClass } = calculateSoloTransport(50, 500);
     expect(vehicleClass.id).toBe("mini_pickup");
     expect(cost).toBe(1250);
+  });
+
+  it("selects cheapest multi-vehicle combinations for 800, 1000, 2600, 5000, and 6000 kg", () => {
+    const d = 40;
+    const c800 = selectVehicleCombination(800, d);
+    expect(c800.labels).toEqual(["1x Mini Pickup (1,000 kg)"]);
+    expect(c800.totalCapacityKg).toBe(1000);
+
+    const c1000 = selectVehicleCombination(1000, d);
+    expect(c1000.labels).toEqual(["1x Mini Pickup (1,000 kg)"]);
+
+    // 2600 kg at 40 km: 1x Medium Truck (38*40+1000=2520) beats 1x Tempo + 1x Mini (44*40+950=2710)
+    const c2600 = selectVehicleCombination(2600, d);
+    expect(c2600.labels).toEqual(["1x Medium Truck (5,000 kg)"]);
+    expect(c2600.totalCost).toBe(2520);
+
+    const c5000 = selectVehicleCombination(5000, d);
+    expect(c5000.labels).toEqual(["1x Medium Truck (5,000 kg)"]);
+    expect(c5000.totalCost).toBe(2520);
+
+    // 6000 kg at 40 km: 1x Truck + 1x Mini Pickup = (38+18)*40 + 1350 = 3590
+    const c6000 = selectVehicleCombination(6000, d);
+    expect(c6000.labels).toEqual([
+      "1x Medium Truck (5,000 kg)",
+      "1x Mini Pickup (1,000 kg)",
+    ]);
+    expect(c6000.totalCapacityKg).toBe(6000);
+    expect(c6000.totalCost).toBe(3590);
+  });
+});
+
+describe("Crop Baselines & Timezone Safety", () => {
+  it("provides distinct NABCONS baselines and snapshot prices for Tomato, Onion, and Potato", () => {
+    const t = calculateSpoilage("Tomato", 0, 20);
+    const o = calculateSpoilage("Onion", 0, 20);
+    const p = calculateSpoilage("Potato", 0, 20);
+
+    expect(t.baselineLossFraction).toBeCloseTo(0.1162, 4);
+    expect(o.baselineLossFraction).toBeCloseTo(0.0605, 4);
+    expect(p.baselineLossFraction).toBeCloseTo(0.0651, 4);
+
+    for (const crop of ["Tomato", "Onion", "Potato"]) {
+      const snap = getCachedMandiPrices(crop);
+      expect(Object.keys(snap.pricesByMandi).length).toBeGreaterThanOrEqual(4);
+    }
+  });
+
+  it("parses naive local, HH:mm, and UTC timestamps consistently in IST", () => {
+    const naive = parseDispatchMs("2026-11-28T06:00");
+    const withSec = parseDispatchMs("2026-11-28T06:00:00");
+    const istExplicit = parseDispatchMs("2026-11-28T06:00:00+05:30");
+    const hhmm = parseDispatchMs("06:00");
+    const utcEquivalent = parseDispatchMs("2026-11-28T00:30:00.000Z");
+
+    expect(naive).toBe(istExplicit);
+    expect(withSec).toBe(istExplicit);
+    expect(hhmm).toBe(istExplicit);
+    expect(utcEquivalent).toBe(istExplicit);
   });
 });
 

@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { PoolingResult } from "@/lib/types";
+import { UI_TEXT, type Lang } from "@/lib/i18n";
 import {
   Users,
   CheckCircle2,
@@ -14,10 +15,14 @@ import {
 
 interface PoolingPanelProps {
   pooling: PoolingResult;
+  lang?: Lang;
 }
 
 export function PoolingPanel({ pooling }: PoolingPanelProps) {
   const [showRejected, setShowRejected] = useState(false);
+export function PoolingPanel({ pooling, lang = "en" }: PoolingPanelProps) {
+  const t = UI_TEXT[lang];
+  const [showRejected, setShowRejected] = useState(true);
 
   const soloPct = pooling.userSoloCost > 0 ? 100 : 0;
   const pooledPct =
@@ -31,16 +36,19 @@ export function PoolingPanel({ pooling }: PoolingPanelProps) {
         <div>
           <h3 className="flex items-center gap-2 text-base font-bold sm:text-lg">
             <Users className="h-5 w-5 text-[var(--primary)]" />
-            Transport Pooling Simulator
+            {t.poolingTitle}
           </h3>
           <p className="font-mono-tabular text-xs text-[var(--muted-foreground)]">
             Target: {pooling.targetMandiName} · {pooling.vehicleClass}
+          <p className="text-xs text-[var(--muted-foreground)]">
+            {pooling.targetMandiName} ·{" "}
+            {pooling.vehicleList?.length ? pooling.vehicleList.join(" + ") : pooling.vehicleClass}
           </p>
         </div>
 
         <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--primary)] px-3.5 py-1 font-mono-tabular text-xs font-bold text-[var(--primary-foreground)]">
           <PiggyBank className="h-3.5 w-3.5" />
-          You Save ₹{pooling.userSavings.toLocaleString("en-IN")}
+          {t.youSave} ₹{pooling.userSavings.toLocaleString("en-IN")}
         </span>
       </div>
 
@@ -50,7 +58,7 @@ export function PoolingPanel({ pooling }: PoolingPanelProps) {
           <div className="flex items-center justify-between text-xs font-semibold">
             <span className="flex items-center gap-1.5">
               <Truck className="h-4 w-4 text-[var(--primary)]" />
-              Truck Capacity Fill
+              {t.truckFill}
             </span>
             <span className="font-mono-tabular">
               {pooling.totalLoadKg.toLocaleString("en-IN")} /{" "}
@@ -66,10 +74,10 @@ export function PoolingPanel({ pooling }: PoolingPanelProps) {
         </div>
 
         <div className="rounded-xl bg-[var(--muted)] p-3.5 text-xs">
-          <p className="font-semibold">Your Transport Cost: Solo vs. Pooled</p>
+          <p className="font-semibold">{t.soloVsPooled}</p>
           <div className="mt-2 space-y-1.5">
             <div className="flex items-center gap-2">
-              <span className="w-12 text-[var(--muted-foreground)]">Solo</span>
+              <span className="w-12 text-[var(--muted-foreground)]">{t.solo}</span>
               <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--background)]">
                 <div
                   className="h-full rounded-full bg-rose-500/80"
@@ -81,7 +89,7 @@ export function PoolingPanel({ pooling }: PoolingPanelProps) {
               </span>
             </div>
             <div className="flex items-center gap-2">
-              <span className="w-12 text-[var(--muted-foreground)]">Pooled</span>
+              <span className="w-12 text-[var(--muted-foreground)]">{t.pooled}</span>
               <div className="h-2.5 flex-1 overflow-hidden rounded-full bg-[var(--background)]">
                 <div
                   className="h-full rounded-full bg-emerald-500"
@@ -100,7 +108,7 @@ export function PoolingPanel({ pooling }: PoolingPanelProps) {
       <div className="mt-4 grid gap-4 md:grid-cols-2">
         <div>
           <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)]">
-            Matched Pool ({pooling.participants.length} Farmers)
+            {t.matchedPool} ({pooling.participants.length} {t.farmersUnit})
           </h4>
           <ul className="space-y-2 text-xs">
             {pooling.participants.map((p) => (
@@ -138,7 +146,9 @@ export function PoolingPanel({ pooling }: PoolingPanelProps) {
             onClick={() => setShowRejected((prev) => !prev)}
             className="mb-2 flex w-full cursor-pointer items-center justify-between rounded-lg py-1 text-xs font-bold uppercase tracking-wider text-[var(--muted-foreground)] transition hover:text-[var(--foreground)]"
           >
-            <span>Rejected Farmers ({pooling.rejected.length})</span>
+            <span>
+              {t.rejectedFarmers} ({pooling.rejected.length})
+            </span>
             {showRejected ? (
               <ChevronUp className="h-4 w-4" />
             ) : (

@@ -1,5 +1,9 @@
 import { CROP_CONFIG, POOLING_CONFIG, ROUTING_CONFIG, VEHICLE_CLASSES } from "./config";
-import { calculateSoloTransport, haversineKm, selectVehicleClass } from "./transport";
+import {
+  calculateSoloTransport,
+  haversineKm,
+  selectVehicleCombination,
+} from "./transport";
 import type {
   Farmer,
   LatLng,
@@ -21,9 +25,31 @@ export interface SimulatePoolingInput {
 }
 
 const USER_DISPATCH_FLEX_HOURS = 3;
+const IST_OFFSET = "+05:30";
 
-function parseDispatchMs(isoOrLocal: string): number {
-  const ms = Date.parse(isoOrLocal);
+/**
+ * Timezone-safe timestamp parser:
+ * - Full ISO strings with `Z` or `±HH:MM` parse directly.
+ * - Naive local strings (`YYYY-MM-DDTHH:mm[:ss]`) are anchored to IST (`+05:30`)
+ *   so Vercel (UTC) and local Windows/Mac machines compute identical overlaps.
+ * - Bare `HH:mm` strings are anchored to `2026-11-28` in IST.
+ */
+export function parseDispatchMs(value: string): number {
+  const trimmed = value.trim();
+  if (/^\d{2}:\d{2}(:\d{2})?$/.test(trimmed)) {
+    const timePart = trimmed.length === 5 ? `${trimmed}:00` : trimmed;
+    const ms = Date.parse(`2026-11-28T${timePart}${IST_OFFSET}`);
+    return Number.isNaN(ms) ? Date.now() : ms;
+  }
+
+  const hasTimezone = /(?:Z|[+-]\d{2}:\d{2})$/i.test(trimmed);
+  const normalized = hasTimezone
+    ? trimmed
+    : /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(trimmed)
+      ? `${trimmed}:00${IST_OFFSET}`
+      : `${trimmed}${IST_OFFSET}`;
+
+  const ms = Date.parse(normalized);
   return Number.isNaN(ms) ? Date.now() : ms;
 }
 
@@ -168,12 +194,9 @@ export function simulatePooling({
     accepted.push({ farmer, detourKm, soloCostEstimate });
   }
 
-  const sharedVehicle = selectVehicleClass(runningLoadKg);
   const effectiveDistanceKm = targetMandiDistanceKm + totalDetourKm;
-  const totalSharedCost = Math.round(
-    effectiveDistanceKm * sharedVehicle.ratePerKm +
-      sharedVehicle.fixedLoadingCharge
-  );
+  const combo = selectVehicleCombination(runningLoadKg, effectiveDistanceKm);
+  const totalSharedCost = combo.totalCost;
 
   const userAllocatedCost = Math.round(
     (userQuantityKg / runningLoadKg) * totalSharedCost
@@ -211,14 +234,15 @@ export function simulatePooling({
 
   const utilizationPct = Math.min(
     100,
-    Math.round((runningLoadKg / sharedVehicle.maxCapacityKg) * 100)
+    Math.round((runningLoadKg / combo.totalCapacityKg) * 100)
   );
 
   return {
     eligible: accepted.length > 0,
     targetMandiName: targetMandi.name,
-    vehicleClass: sharedVehicle.name,
-    vehicleCapacityKg: sharedVehicle.maxCapacityKg,
+    vehicleClass: combo.labels.join(" + "),
+    vehicleList: combo.labels,
+    vehicleCapacityKg: combo.totalCapacityKg,
     totalLoadKg: runningLoadKg,
     utilizationPct,
     totalSharedCost,

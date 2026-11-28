@@ -29,20 +29,20 @@ export const CROP_CONFIG: Record<string, CropParams> = {
     sourceLabel: "NABCONS 2022 (11.62% baseline) + Q10=2.0 transit decay assumption",
   },
   Onion: {
-    baselineLoss: 0.065,
-    k: 0.004,
+    baselineLoss: 0.0605, // NABCONS 2022 Onion post-harvest loss baseline
+    k: 0.008,
     q10: 1.6,
     tRefC: 20,
     handlingGroup: "semi_perishable",
-    sourceLabel: "Modelled assumption for cured bulb transit",
+    sourceLabel: "NABCONS 2022 (6.05% baseline) + Q10=1.6 transit decay assumption",
   },
   Potato: {
-    baselineLoss: 0.055,
-    k: 0.003,
+    baselineLoss: 0.0651, // NABCONS 2022 Potato post-harvest loss baseline
+    k: 0.006,
     q10: 1.5,
     tRefC: 20,
     handlingGroup: "semi_perishable",
-    sourceLabel: "Modelled assumption for tuber transit",
+    sourceLabel: "NABCONS 2022 (6.51% baseline) + Q10=1.5 transit decay assumption",
   },
 };
 
