@@ -53,11 +53,11 @@ export default function HomePage() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
+      const json = await res.json();
       if (!res.ok) {
-        throw new Error(`Compare failed (${res.status})`);
+        throw new Error(json?.error || `Compare failed (${res.status})`);
       }
-      const json: CompareResponse = await res.json();
-      setData(json);
+      setData(json as CompareResponse);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Failed to load mandi comparison");
     } finally {
@@ -103,7 +103,7 @@ export default function HomePage() {
         <FarmerForm
           value={request}
           onChange={setRequest}
-          onSubmit={() => void runCompare(request)}
+          onSubmit={(override) => void runCompare(override ?? request)}
           loading={loading}
         />
 
@@ -139,7 +139,7 @@ export default function HomePage() {
             </div>
 
             <MandiMap
-              origin={request.location}
+              origin={data.meta.resolvedOrigin ?? request.location}
               mandis={data.results}
               winnerMandiName={data.winner.mandiName}
             />

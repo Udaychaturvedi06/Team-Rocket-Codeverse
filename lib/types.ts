@@ -11,6 +11,7 @@ export const CompareRequestSchema = z.object({
   state: z.string().min(1),
   quantityKg: z.number().positive().max(50000),
   location: LatLngSchema,
+  locationQuery: z.string().trim().optional(),
   dispatchTime: z.string().min(1),
   tempOffsetC: z.number().min(-15).max(20).optional().default(0),
 });
@@ -126,6 +127,8 @@ export const CompareMetaSchema = z.object({
   priceDate: z.string(),
   weatherSource: z.enum(["live", "fallback"]),
   fetchedAt: z.string(),
+  resolvedOrigin: LatLngSchema.optional(),
+  resolvedLocationName: z.string().optional(),
 });
 export type CompareMeta = z.infer<typeof CompareMetaSchema>;
 
