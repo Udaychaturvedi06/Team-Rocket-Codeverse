@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import { Info, X } from "lucide-react";
 
 interface AssumptionsModalProps {
@@ -40,40 +41,51 @@ export function AssumptionsModal({ assumptions }: AssumptionsModalProps) {
       </button>
 
       {mounted &&
-        open &&
         createPortal(
-          <div
-            onClick={() => setOpen(false)}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Modelled Assumptions and Citations"
-          >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="glass-surface max-h-[82vh] w-full max-w-lg overflow-y-auto rounded-2xl border !bg-white/92 p-6 shadow-2xl dark:!bg-[#0d160f]/92"
-            >
-              <div className="flex items-center justify-between border-b border-[var(--border)] pb-3.5">
-                <h3 className="flex items-center gap-2 text-base font-bold text-[var(--foreground)]">
-                  <Info className="h-4 w-4 text-[var(--primary)]" />
-                  Modelled Assumptions &amp; Citations
-                </h3>
-                <button
-                  type="button"
-                  onClick={() => setOpen(false)}
-                  aria-label="Close assumptions modal"
-                  className="cursor-pointer rounded-lg p-1.5 text-[var(--foreground)]/70 transition hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+          <AnimatePresence>
+            {open && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                onClick={() => setOpen(false)}
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Modelled Assumptions and Citations"
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.94, y: 12 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: 8 }}
+                  transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="glass-surface max-h-[82vh] w-full max-w-lg overflow-y-auto rounded-2xl border !bg-white/92 p-6 shadow-2xl dark:!bg-[#0d160f]/92"
                 >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
-              <ul className="mt-4 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-[var(--foreground)]/85">
-                {assumptions.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-            </div>
-          </div>,
+                  <div className="flex items-center justify-between border-b border-[var(--border)] pb-3.5">
+                    <h3 className="flex items-center gap-2 text-base font-bold text-[var(--foreground)]">
+                      <Info className="h-4 w-4 text-[var(--primary)]" />
+                      Modelled Assumptions &amp; Citations
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={() => setOpen(false)}
+                      aria-label="Close assumptions modal"
+                      className="cursor-pointer rounded-lg p-1.5 text-[var(--foreground)]/70 transition hover:bg-[var(--muted)] hover:text-[var(--foreground)]"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                  </div>
+                  <ul className="mt-4 list-disc space-y-2.5 pl-5 text-sm leading-relaxed text-[var(--foreground)]/85">
+                    {assumptions.map((item, idx) => (
+                      <li key={idx}>{item}</li>
+                    ))}
+                  </ul>
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
           document.body
         )}
     </>

@@ -4,38 +4,58 @@ import { useState } from "react";
 import Link from "next/link";
 import { type Lang } from "@/lib/i18n";
 import { CropAdvisorPanel } from "@/components/CropAdvisorPanel";
+import { AgriTwinLogo } from "@/components/AgriTwinLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
+import RallyWordmarkFooter from "@/components/ui/rally-wordmark-footer";
 import { ArrowLeft, Sprout } from "lucide-react";
 
 export default function CropAdvisorPage() {
   const [lang, setLang] = useState<Lang>("en");
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)]">
-      <header className="sticky top-0 z-40 border-b border-[var(--border)] bg-[var(--background)]/85 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-          <div className="flex items-center gap-4">
-            <Link href="/" className="flex items-center gap-2.5">
-              <span className="h-2.5 w-2.5 rounded-full bg-[var(--primary)]" />
-              <span className="font-display text-lg font-extrabold tracking-tight">
-                AgriTwin
-              </span>
+    <div className="min-h-screen overflow-x-clip bg-[var(--background)] text-[var(--foreground)]">
+      {/* Sticky Frosted Top Navigation */}
+      <header className="glass-nav sticky top-0 z-40">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-3 sm:gap-4 sm:px-6">
+          <AgriTwinLogo />
+
+          <nav
+            aria-label="Primary sections"
+            className="hidden items-center gap-6 text-xs font-medium text-[var(--muted-foreground)] md:flex"
+          >
+            <Link href="/#about" className="transition hover:text-[var(--foreground)]">
+              {lang === "hi" ? "हमारे बारे में" : "About"}
+            </Link>
+            <Link href="/#simulator" className="transition hover:text-[var(--foreground)]">
+              Live Simulator
+            </Link>
+            <Link href="/#simulator" className="transition hover:text-[var(--foreground)]">
+              Route Map
+            </Link>
+            <Link href="/#simulator" className="transition hover:text-[var(--foreground)]">
+              Transport Pool
             </Link>
             <Link
+              href="/crop-advisor"
+              className="rounded-full bg-[var(--primary)] px-2.5 py-1 font-semibold text-[var(--primary-foreground)] shadow-xs transition"
+            >
+              CropAdvisor
+            </Link>
+          </nav>
+
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <Link
               href="/"
-              className="inline-flex items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-2.5 py-1 text-xs font-medium text-[var(--muted-foreground)] transition hover:text-[var(--foreground)]"
+              aria-label="Back to Mandi Simulator"
+              className="inline-flex h-10 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--card)]/70 px-2.5 text-xs font-semibold text-[var(--foreground)] md:hidden"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Mandi Simulator
             </Link>
-          </div>
-
-          <div className="flex items-center gap-2">
             <button
               type="button"
               onClick={() => setLang((prev) => (prev === "en" ? "hi" : "en"))}
               aria-label="Toggle language"
-              className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-xs font-bold text-[var(--foreground)] shadow-xs transition hover:bg-[var(--secondary)]"
+              className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-full bg-[#e7efe2] px-3 text-xs font-bold text-[#142216] shadow-[4px_4px_10px_#c4d1bd,-4px_-4px_10px_#ffffff] transition hover:scale-[1.02] active:scale-[0.97] dark:bg-[#132017] dark:text-[#eef5ee] dark:shadow-[4px_4px_10px_#070d09,-4px_-4px_10px_#1f3325] sm:h-11"
             >
               <span className={lang === "en" ? "text-[var(--primary)]" : "opacity-60"}>
                 EN
@@ -50,26 +70,50 @@ export default function CropAdvisorPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="mb-8">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-[var(--secondary)] px-3 py-1 text-xs font-bold text-[var(--primary)]">
-            <Sprout className="h-3.5 w-3.5" />
-            {lang === "hi" ? "प्री-हार्वेस्ट फसल सलाहकार" : "Pre-Harvest CropAdvisor"}
-          </span>
-          <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-            {lang === "hi"
-              ? "इस सीज़न कौन-सी फसल सबसे ज़्यादा मुनाफ़ा देगी?"
-              : "Which Crop Should You Plant This Season?"}
-          </h1>
-          <p className="mt-1.5 text-sm text-[var(--muted-foreground)]">
-            {lang === "hi"
-              ? "खेती की लागत, मंडी दूरी और खराबी (NABCONS 2022) घटाकर अनुमानित शुद्ध मुनाफ़ा।"
-              : "Ranked by Net Profit per hectare after cultivation cost, transport, and NABCONS 2022 spoilage across LOW / AVG / HIGH price scenarios."}
-          </p>
+      {/* Ambient Thermal Mesh Backdrop */}
+      <div className="relative overflow-hidden">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div
+            className="absolute -left-24 top-8 h-[460px] w-[560px] rounded-full opacity-55 blur-3xl dark:opacity-35"
+            style={{ background: "radial-gradient(circle, #34d399 0%, #059669 45%, transparent 72%)" }}
+          />
+          <div
+            className="absolute -right-20 top-[28%] h-[500px] w-[500px] rounded-full opacity-50 blur-3xl dark:opacity-30"
+            style={{ background: "radial-gradient(circle, #fbbf24 0%, #d97706 48%, transparent 72%)" }}
+          />
+          <div
+            className="absolute left-[20%] bottom-[-60px] h-[440px] w-[560px] rounded-full opacity-45 blur-3xl dark:opacity-30"
+            style={{ background: "radial-gradient(circle, #38bdf8 0%, #0284c7 45%, transparent 72%)" }}
+          />
         </div>
 
-        <CropAdvisorPanel lang={lang} />
-      </main>
+        <main className="relative z-10 mx-auto max-w-6xl px-4 py-12 sm:px-6 sm:py-16">
+          <div className="mb-8">
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--primary)]/30 bg-[var(--secondary)]/85 px-3 py-1 text-xs font-bold text-[var(--primary)]">
+              <Sprout className="h-3.5 w-3.5" />
+              {lang === "hi" ? "प्री-हार्वेस्ट फसल सलाहकार" : "Pre-Harvest CropAdvisor"}
+            </span>
+            <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight sm:text-4xl">
+              {lang === "hi"
+                ? "इस सीज़न कौन-सी फसल सबसे ज़्यादा मुनाफ़ा देगी?"
+                : "Which Crop Should You Plant This Season?"}
+            </h1>
+            <p className="mt-1.5 max-w-3xl text-sm text-[var(--muted-foreground)]">
+              {lang === "hi"
+                ? "खेती की लागत, मंडी दूरी और खराबी (NABCONS 2022) घटाकर अनुमानित शुद्ध मुनाफ़ा।"
+                : "Ranked by Net Profit per hectare after cultivation cost, transport, and NABCONS 2022 spoilage across LOW / AVG / HIGH price scenarios."}
+            </p>
+          </div>
+
+          <CropAdvisorPanel lang={lang} />
+        </main>
+      </div>
+
+      <RallyWordmarkFooter
+        word="agritwin"
+        crop="Wheat"
+        contactLines={["Pre-Harvest CropAdvisor", "Team Rocket · Codeverse"]}
+      />
     </div>
   );
 }

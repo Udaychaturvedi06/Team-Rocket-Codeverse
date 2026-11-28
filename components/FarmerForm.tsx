@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { AnimatePresence, motion } from "framer-motion";
 import type { CompareRequest, CropName } from "@/lib/types";
 import { DEFAULT_DEMO_ORIGINS } from "@/lib/config";
 import { CROP_LABELS, UI_TEXT, type Lang } from "@/lib/i18n";
@@ -246,19 +247,28 @@ export function FarmerForm({
 
       {/* MagicCalendar Popover Modal */}
       {mounted &&
-        calOpen &&
         createPortal(
-          <div
-            onClick={() => setCalOpen(false)}
-            className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
-            role="dialog"
-            aria-modal="true"
-            aria-label="Choose dispatch date and time"
-          >
-            <div
-              onClick={(e) => e.stopPropagation()}
-              className="flex w-full max-w-[400px] flex-col gap-3"
-            >
+          <AnimatePresence>
+            {calOpen && (
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.18 }}
+                onClick={() => setCalOpen(false)}
+                className="fixed inset-0 z-[100] flex items-center justify-center bg-black/55 p-4 backdrop-blur-sm"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Choose dispatch date and time"
+              >
+                <motion.div
+                  initial={{ opacity: 0, scale: 0.94, y: 14 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={{ opacity: 0, scale: 0.95, y: 10 }}
+                  transition={{ type: "spring", stiffness: 360, damping: 28 }}
+                  onClick={(e) => e.stopPropagation()}
+                  className="flex w-full max-w-[400px] flex-col gap-3"
+                >
               <div className="flex items-center justify-between px-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-white/90">
                   Select Dispatch Date &amp; Time
@@ -308,8 +318,10 @@ export function FarmerForm({
                   </button>
                 </div>
               </div>
-            </div>
-          </div>,
+                </motion.div>
+              </motion.div>
+            )}
+          </AnimatePresence>,
           document.body
         )}
     </form>

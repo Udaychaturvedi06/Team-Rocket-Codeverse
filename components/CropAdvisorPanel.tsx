@@ -103,7 +103,7 @@ export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
           e.preventDefault();
           void runRecommend(request, acres);
         }}
-        className="rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 shadow-sm sm:p-5"
+        className="glass-surface rounded-2xl border p-4 sm:p-5"
       >
         <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
           <h2 className="flex items-center gap-2 text-base font-bold tracking-tight">
@@ -291,12 +291,14 @@ export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
                 <motion.div
                   key={rec.crop.id}
                   layout
-                  initial={{ opacity: 0, y: 8 }}
+                  initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className={`rounded-2xl border p-4 shadow-sm sm:p-5 ${
+                  whileHover={{ y: -2 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className={`glass-surface rounded-2xl border p-4 transition-colors sm:p-5 ${
                     isTop
-                      ? "border-[var(--primary)] bg-[var(--card)] ring-2 ring-[var(--primary)]/35"
-                      : "border-[var(--border)] bg-[var(--card)]"
+                      ? "border-[var(--primary)]/80 ring-2 ring-[var(--primary)]/35"
+                      : "border-[var(--border)]/80 hover:border-[var(--muted-foreground)]/40"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3">
@@ -360,7 +362,7 @@ export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
                   </div>
 
                   {/* LOW / AVG / HIGH Scenario Grid */}
-                  <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-[var(--muted)] p-3 text-xs">
+                  <div className="glass-inset mt-4 grid grid-cols-3 gap-2 rounded-xl p-3 text-xs">
                     <div>
                       <p className="text-[11px] text-[var(--muted-foreground)]">
                         LOW (₹{low.pricePerKg}/kg)
@@ -411,7 +413,7 @@ export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
           </div>
 
           {/* Disclaimer & Sources */}
-          <div className="rounded-xl border border-[var(--border)] bg-[var(--muted)]/50 p-3.5 text-xs text-[var(--muted-foreground)]">
+          <div className="glass-surface rounded-xl border p-3.5 text-xs text-[var(--muted-foreground)]">
             <p className="font-semibold text-[var(--foreground)]">
               Sources &amp; Disclaimer
             </p>

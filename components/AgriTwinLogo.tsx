@@ -13,7 +13,7 @@ interface AgriTwinLogoProps {
 export function AgriTwinLogo({ loading = false }: AgriTwinLogoProps) {
   return (
     <motion.a
-      href="#"
+      href="/"
       aria-label="AgriTwin Home"
       initial="rest"
       whileHover="hover"

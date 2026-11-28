@@ -24,7 +24,8 @@ import { FlightWidget } from "@/components/ui/glow-widgets";
 import RallyWordmarkFooter from "@/components/ui/rally-wordmark-footer";
 import { ThemeToggle } from "@/components/ThemeToggle";
 import { AgriTwinLogo } from "@/components/AgriTwinLogo";
-import { BarChart3, MapPin, Users, Thermometer } from "lucide-react";
+import { AnimatePresence, motion } from "framer-motion";
+import { BarChart3, Columns2, LayoutGrid, MapPin, Users, Thermometer } from "lucide-react";
 
 const MandiMap = dynamic(
   () => import("@/components/MandiMap").then((mod) => mod.MandiMap),
@@ -39,6 +40,7 @@ const MandiMap = dynamic(
 );
 
 type SimTab = "rankings" | "map" | "pooling";
+type RankingsView = "split" | "grid";
 
 export default function HomePage() {
   const [request, setRequest] = useState<CompareRequest>({
@@ -59,6 +61,7 @@ export default function HomePage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<SimTab>("rankings");
+  const [rankingsView, setRankingsView] = useState<RankingsView>("split");
   const [selectedMandiId, setSelectedMandiId] = useState<string | null>(null);
   const sliderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -300,148 +303,305 @@ export default function HomePage() {
                       role="tab"
                       aria-selected={activeTab === "rankings"}
                       onClick={() => setActiveTab("rankings")}
-                      className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition sm:flex-none sm:gap-2 sm:px-4 ${
+                      className={`relative inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:flex-none sm:gap-2 sm:px-4 ${
                         activeTab === "rankings"
-                          ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs"
+                          ? "text-[var(--primary-foreground)]"
                           : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                       }`}
                     >
-                      <BarChart3 className="h-3.5 w-3.5 shrink-0" />
-                      <span>Mandi Rankings ({data.results.length})</span>
+                      {activeTab === "rankings" && (
+                        <motion.span
+                          layoutId="sim-tab-pill"
+                          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                          className="absolute inset-0 rounded-lg bg-[var(--primary)] shadow-xs"
+                        />
+                      )}
+                      <BarChart3 className="relative z-10 h-3.5 w-3.5 shrink-0" />
+                      <span className="relative z-10">Mandi Rankings ({data.results.length})</span>
                     </button>
                     <button
                       type="button"
                       role="tab"
                       aria-selected={activeTab === "map"}
                       onClick={() => setActiveTab("map")}
-                      className={`inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition sm:flex-none sm:gap-2 sm:px-4 ${
+                      className={`relative inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:flex-none sm:gap-2 sm:px-4 ${
                         activeTab === "map"
-                          ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs"
+                          ? "text-[var(--primary-foreground)]"
                           : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                       }`}
                     >
-                      <MapPin className="h-3.5 w-3.5 shrink-0" />
-                      <span>Route Map</span>
+                      {activeTab === "map" && (
+                        <motion.span
+                          layoutId="sim-tab-pill"
+                          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                          className="absolute inset-0 rounded-lg bg-[var(--primary)] shadow-xs"
+                        />
+                      )}
+                      <MapPin className="relative z-10 h-3.5 w-3.5 shrink-0" />
+                      <span className="relative z-10">Route Map</span>
                     </button>
                     <button
                       type="button"
                       role="tab"
                       aria-selected={activeTab === "pooling"}
                       onClick={() => setActiveTab("pooling")}
-                      className={`inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition sm:w-auto sm:gap-2 sm:px-4 ${
+                      className={`relative inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)] sm:w-auto sm:gap-2 sm:px-4 ${
                         activeTab === "pooling"
-                          ? "bg-[var(--primary)] text-[var(--primary-foreground)] shadow-xs"
+                          ? "text-[var(--primary-foreground)]"
                           : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
                       }`}
                     >
-                      <Users className="h-3.5 w-3.5 shrink-0" />
-                      <span>Transport Pool (Saves ₹{data.pooling.userSavings.toLocaleString("en-IN")})</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* Tab Content */}
-                {activeTab === "rankings" && (
-                  <div className="grid items-start gap-6 lg:grid-cols-12">
-                    {/* Left: Clean Ranked Mandi List */}
-                    <div className="space-y-3 lg:col-span-5">
-                      {data.results.map((mandi) => {
-                        const isSelected = selectedMandi?.mandiId === mandi.mandiId;
-                        const isWinner = mandi.mandiName === data.winner.mandiName;
-                        return (
-                          <button
-                            key={mandi.mandiId}
-                            type="button"
-                            onClick={() => setSelectedMandiId(mandi.mandiId)}
-                            className={`glass-surface flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border p-4 text-left transition ${
-                              isSelected
-                                ? "border-[var(--primary)] ring-2 ring-[var(--primary)]/35"
-                                : "hover:border-[var(--muted-foreground)]/40"
-                            }`}
-                          >
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-2">
-                                <span
-                                  className={`rounded-full px-2 py-0.5 font-mono-tabular text-[11px] font-bold ${
-                                    isWinner
-                                      ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
-                                      : "bg-[var(--secondary)] text-[var(--secondary-foreground)]"
-                                  }`}
-                                >
-                                  #{mandi.rank}
-                                </span>
-                                <span className="truncate text-sm font-bold text-[var(--foreground)]">
-                                  {mandi.mandiName}
-                                </span>
-                              </div>
-                              <p className="mt-1.5 flex items-center gap-2 font-mono-tabular text-xs text-[var(--muted-foreground)]">
-                                <span>{mandi.distanceKm.toFixed(1)} km</span>
-                                <span>·</span>
-                                <span>{mandi.travelHours.toFixed(1)}h</span>
-                                <span>·</span>
-                                <span className="inline-flex items-center gap-0.5">
-                                  <Thermometer className="h-3 w-3 text-amber-500" />
-                                  {mandi.tempC}°C
-                                </span>
-                              </p>
-                            </div>
-
-                            <div className="shrink-0 text-right">
-                              <p className="font-mono-tabular text-lg font-bold text-[var(--primary)]">
-                                ₹{mandi.netEarnings.toLocaleString("en-IN")}
-                              </p>
-                              <p className="font-mono-tabular text-[11px] text-amber-600 dark:text-amber-400">
-                                -{(mandi.totalLossFraction * 100).toFixed(1)}% loss
-                              </p>
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {/* Right: Selected Mandi Deep-Dive */}
-                    <div className="lg:col-span-7">
-                      {selectedMandi && (
-                        <MandiCard
-                          mandi={selectedMandi}
-                          isWinner={selectedMandi.mandiName === data.winner.mandiName}
+                      {activeTab === "pooling" && (
+                        <motion.span
+                          layoutId="sim-tab-pill"
+                          transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                          className="absolute inset-0 rounded-lg bg-[var(--primary)] shadow-xs"
                         />
                       )}
-                    </div>
+                      <Users className="relative z-10 h-3.5 w-3.5 shrink-0" />
+                      <span className="relative z-10">
+                        Transport Pool (Saves ₹{data.pooling.userSavings.toLocaleString("en-IN")})
+                      </span>
+                    </button>
                   </div>
-                )}
 
-                {activeTab === "map" && (
-                  <div className="space-y-5">
+                  {activeTab === "rankings" && (
                     <div
-                      className="gw-root mx-auto w-full max-w-[330px]"
-                      data-active="true"
-                      style={{ containerType: "inline-size" }}
+                      role="group"
+                      aria-label="Rankings layout"
+                      className="glass-surface inline-flex rounded-xl border p-1"
                     >
-                      <FlightWidget
-                        seen
-                        index={0}
-                        from={{ code: "FRM", city: "Farm Origin" }}
-                        to={{
-                          code: data.winner.mandiName.slice(0, 3).toUpperCase(),
-                          city: data.winner.mandiName.split(" ")[0],
-                        }}
-                        departure="6:00 AM"
-                        arrival={`${(6 + (data.results[0]?.travelHours ?? 0.6)).toFixed(1)} AM`}
-                        duration={`${(data.results[0]?.distanceKm ?? 36.4).toFixed(1)} KM`}
-                        day="Today"
-                        gate={`${data.results[0]?.tempC ?? 26}°C`}
-                      />
+                      <button
+                        type="button"
+                        onClick={() => setRankingsView("split")}
+                        aria-pressed={rankingsView === "split"}
+                        className={`relative inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                          rankingsView === "split"
+                            ? "text-[var(--primary-foreground)]"
+                            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                        }`}
+                      >
+                        {rankingsView === "split" && (
+                          <motion.span
+                            layoutId="rankings-view-pill"
+                            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                            className="absolute inset-0 rounded-lg bg-[var(--primary)] shadow-xs"
+                          />
+                        )}
+                        <Columns2 className="relative z-10 h-3.5 w-3.5" />
+                        <span className="relative z-10">Split View</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setRankingsView("grid")}
+                        aria-pressed={rankingsView === "grid"}
+                        className={`relative inline-flex cursor-pointer items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                          rankingsView === "grid"
+                            ? "text-[var(--primary-foreground)]"
+                            : "text-[var(--muted-foreground)] hover:text-[var(--foreground)]"
+                        }`}
+                      >
+                        {rankingsView === "grid" && (
+                          <motion.span
+                            layoutId="rankings-view-pill"
+                            transition={{ type: "spring", stiffness: 380, damping: 30 }}
+                            className="absolute inset-0 rounded-lg bg-[var(--primary)] shadow-xs"
+                          />
+                        )}
+                        <LayoutGrid className="relative z-10 h-3.5 w-3.5" />
+                        <span className="relative z-10">All Cards Grid</span>
+                      </button>
                     </div>
-                    <MandiMap
-                      origin={data.meta.resolvedOrigin ?? request.location}
-                      mandis={data.results}
-                      winnerMandiName={data.winner.mandiName}
-                    />
-                  </div>
-                )}
+                  )}
+                </div>
 
-                {activeTab === "pooling" && <PoolingPanel pooling={data.pooling} lang={lang} />}
+                {/* Tab Content with Smooth Tab Transition */}
+                <AnimatePresence mode="wait">
+                  {activeTab === "rankings" && (
+                    <motion.div
+                      key="tab-rankings"
+                      initial={{ opacity: 0, y: 14, scale: 0.99 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -10, scale: 0.99 }}
+                      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <AnimatePresence mode="wait">
+                        {rankingsView === "split" ? (
+                          <motion.div
+                            key="rankings-split"
+                            initial={{ opacity: 0, y: 12, scale: 0.99 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -10, scale: 0.99 }}
+                            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                            className="grid items-start gap-6 lg:grid-cols-12"
+                          >
+                            {/* Left: Clean Ranked Mandi List */}
+                            <div className="space-y-3 lg:col-span-5">
+                              {data.results.map((mandi) => {
+                                const isSelected = selectedMandi?.mandiId === mandi.mandiId;
+                                const isWinner = mandi.mandiName === data.winner.mandiName;
+                                return (
+                                  <motion.button
+                                    key={mandi.mandiId}
+                                    type="button"
+                                    whileHover={{ x: 3 }}
+                                    whileTap={{ scale: 0.985 }}
+                                    onClick={() => setSelectedMandiId(mandi.mandiId)}
+                                    className={`glass-surface relative flex w-full cursor-pointer items-center justify-between gap-3 rounded-2xl border p-4 text-left transition-colors ${
+                                      isSelected
+                                        ? "border-[var(--primary)]"
+                                        : "hover:border-[var(--muted-foreground)]/40"
+                                    }`}
+                                  >
+                                    {isSelected && (
+                                      <motion.span
+                                        layoutId="mandi-active-ring"
+                                        transition={{ type: "spring", stiffness: 360, damping: 30 }}
+                                        className="pointer-events-none absolute inset-0 rounded-2xl ring-2 ring-[var(--primary)]/40"
+                                      />
+                                    )}
+                                    <div className="relative z-10 min-w-0">
+                                      <div className="flex items-center gap-2">
+                                        <span
+                                          className={`rounded-full px-2 py-0.5 font-mono-tabular text-[11px] font-bold ${
+                                            isWinner
+                                              ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                                              : "bg-[var(--secondary)] text-[var(--secondary-foreground)]"
+                                          }`}
+                                        >
+                                          #{mandi.rank}
+                                        </span>
+                                        <span className="truncate text-sm font-bold text-[var(--foreground)]">
+                                          {mandi.mandiName}
+                                        </span>
+                                      </div>
+                                      <p className="mt-1.5 flex items-center gap-2 font-mono-tabular text-xs text-[var(--muted-foreground)]">
+                                        <span>{mandi.distanceKm.toFixed(1)} km</span>
+                                        <span>·</span>
+                                        <span>{mandi.travelHours.toFixed(1)}h</span>
+                                        <span>·</span>
+                                        <span className="inline-flex items-center gap-0.5">
+                                          <Thermometer className="h-3 w-3 text-amber-500" />
+                                          {mandi.tempC}°C
+                                        </span>
+                                      </p>
+                                    </div>
+
+                                    <div className="relative z-10 shrink-0 text-right">
+                                      <p className="font-mono-tabular text-lg font-bold text-[var(--primary)]">
+                                        ₹{mandi.netEarnings.toLocaleString("en-IN")}
+                                      </p>
+                                      <p className="font-mono-tabular text-[11px] text-amber-600 dark:text-amber-400">
+                                        -{(mandi.totalLossFraction * 100).toFixed(1)}% loss
+                                      </p>
+                                    </div>
+                                  </motion.button>
+                                );
+                              })}
+                            </div>
+
+                            {/* Right: Selected Mandi Deep-Dive with Smooth City Switch Animation */}
+                            <div className="lg:col-span-7">
+                              <AnimatePresence mode="wait">
+                                {selectedMandi && (
+                                  <motion.div
+                                    key={selectedMandi.mandiId}
+                                    initial={{ opacity: 0, x: 18, scale: 0.985 }}
+                                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                                    exit={{ opacity: 0, x: -14, scale: 0.985 }}
+                                    transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                                  >
+                                    <MandiCard
+                                      mandi={selectedMandi}
+                                      isWinner={selectedMandi.mandiName === data.winner.mandiName}
+                                    />
+                                  </motion.div>
+                                )}
+                              </AnimatePresence>
+                            </div>
+                          </motion.div>
+                        ) : (
+                          <motion.div
+                            key="rankings-grid"
+                            initial={{ opacity: 0, y: 12, scale: 0.99 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: -10, scale: 0.99 }}
+                            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                            className="grid gap-5 md:grid-cols-2"
+                          >
+                            {data.results.map((mandi, idx) => (
+                              <motion.div
+                                key={mandi.mandiId}
+                                layout
+                                initial={{ opacity: 0, y: 12 }}
+                                animate={{ opacity: 1, y: 0 }}
+                                transition={{
+                                  duration: 0.22,
+                                  delay: idx * 0.04,
+                                  ease: [0.22, 1, 0.36, 1],
+                                }}
+                              >
+                                <MandiCard
+                                  mandi={mandi}
+                                  isWinner={mandi.mandiName === data.winner.mandiName}
+                                />
+                              </motion.div>
+                            ))}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </motion.div>
+                  )}
+
+                  {activeTab === "map" && (
+                    <motion.div
+                      key="tab-map"
+                      initial={{ opacity: 0, y: 14, scale: 0.99 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -10, scale: 0.99 }}
+                      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                      className="space-y-5"
+                    >
+                      <div
+                        className="gw-root mx-auto w-full max-w-[330px]"
+                        data-active="true"
+                        style={{ containerType: "inline-size" }}
+                      >
+                        <FlightWidget
+                          seen
+                          index={0}
+                          from={{ code: "FRM", city: "Farm Origin" }}
+                          to={{
+                            code: data.winner.mandiName.slice(0, 3).toUpperCase(),
+                            city: data.winner.mandiName.split(" ")[0],
+                          }}
+                          departure="6:00 AM"
+                          arrival={`${(6 + (data.results[0]?.travelHours ?? 0.6)).toFixed(1)} AM`}
+                          duration={`${(data.results[0]?.distanceKm ?? 36.4).toFixed(1)} KM`}
+                          day="Today"
+                          gate={`${data.results[0]?.tempC ?? 26}°C`}
+                        />
+                      </div>
+                      <MandiMap
+                        origin={data.meta.resolvedOrigin ?? request.location}
+                        mandis={data.results}
+                        winnerMandiName={data.winner.mandiName}
+                      />
+                    </motion.div>
+                  )}
+
+                  {activeTab === "pooling" && (
+                    <motion.div
+                      key="tab-pooling"
+                      initial={{ opacity: 0, y: 14, scale: 0.99 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -10, scale: 0.99 }}
+                      transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                    >
+                      <PoolingPanel pooling={data.pooling} lang={lang} />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </>
             )}
           </div>

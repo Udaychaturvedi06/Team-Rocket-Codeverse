@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import type { PoolingResult } from "@/lib/types";
 import { UI_TEXT, type Lang } from "@/lib/i18n";
 import {
@@ -152,31 +153,47 @@ export function PoolingPanel({ pooling, lang = "en" }: PoolingPanelProps) {
             )}
           </button>
 
-          {showRejected ? (
-            <ul className="space-y-2 text-xs">
-              {pooling.rejected.map((r) => (
-                <li
-                  key={r.farmerId}
-                  className="rounded-xl border border-[var(--border)] bg-[var(--muted)]/60 px-3 py-2"
-                >
-                  <div className="flex items-center gap-2 font-semibold text-[var(--foreground)]">
-                    <XCircle className="h-4 w-4 shrink-0 text-amber-500" />
-                    <span>
-                      {r.name} ({r.village}) · {r.quantityKg} kg {r.crop}
-                    </span>
-                  </div>
-                  <p className="mt-0.5 pl-6 text-[11px] text-[var(--muted-foreground)]">
-                    {r.reason}
-                  </p>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="rounded-xl border border-dashed border-[var(--border)] px-3 py-3 text-xs text-[var(--muted-foreground)]">
-              {pooling.rejected.length} nearby farmers excluded due to crop compatibility,
-              dispatch window, or detour limit (&gt;18 km). Click above to inspect reasons.
-            </p>
-          )}
+          <AnimatePresence mode="wait">
+            {showRejected ? (
+              <motion.ul
+                key="rejected-open"
+                initial={{ opacity: 0, height: 0 }}
+                animate={{ opacity: 1, height: "auto" }}
+                exit={{ opacity: 0, height: 0 }}
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="space-y-2 overflow-hidden text-xs"
+              >
+                {pooling.rejected.map((r) => (
+                  <li
+                    key={r.farmerId}
+                    className="rounded-xl border border-[var(--border)] bg-[var(--muted)]/60 px-3 py-2"
+                  >
+                    <div className="flex items-center gap-2 font-semibold text-[var(--foreground)]">
+                      <XCircle className="h-4 w-4 shrink-0 text-amber-500" />
+                      <span>
+                        {r.name} ({r.village}) · {r.quantityKg} kg {r.crop}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 pl-6 text-[11px] text-[var(--muted-foreground)]">
+                      {r.reason}
+                    </p>
+                  </li>
+                ))}
+              </motion.ul>
+            ) : (
+              <motion.p
+                key="rejected-closed"
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.16 }}
+                className="rounded-xl border border-dashed border-[var(--border)] px-3 py-3 text-xs text-[var(--muted-foreground)]"
+              >
+                {pooling.rejected.length} nearby farmers excluded due to crop compatibility,
+                dispatch window, or detour limit (&gt;18 km). Click above to inspect reasons.
+              </motion.p>
+            )}
+          </AnimatePresence>
         </div>
       </div>
     </div>
