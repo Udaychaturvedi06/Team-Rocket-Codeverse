@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { ThemeProvider } from "next-themes";
 import { Syne, Inter, JetBrains_Mono } from "next/font/google";
+import { VintageFarmPreloader } from "@/components/VintageFarmPreloader";
 import "./globals.css";
 
 const syne = Syne({
@@ -48,6 +49,7 @@ export default function RootLayout({
           enableSystem={false}
           disableTransitionOnChange
         >
+          <VintageFarmPreloader />
           {children}
         </ThemeProvider>
       </body>
