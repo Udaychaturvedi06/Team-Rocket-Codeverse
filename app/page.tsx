@@ -65,6 +65,7 @@ export default function HomePage() {
       }
       setData(json as CompareResponse);
     } catch (err) {
+      setData(null);
       setError(err instanceof Error ? err.message : "Failed to load mandi comparison");
     } finally {
       setLoading(false);

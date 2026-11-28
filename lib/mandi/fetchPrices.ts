@@ -30,6 +30,19 @@ interface DataGovRecord {
   arrival_date?: string;
 }
 
+const STATE_NAME_MAP: Record<string, string> = {
+  delhi: "NCT of Delhi",
+  "new delhi": "NCT of Delhi",
+  orissa: "Odisha",
+  uttaranchal: "Uttarakhand",
+  pondicherry: "Puducherry",
+};
+
+export function normalizeAgmarknetState(state: string): string {
+  const trimmed = state.trim();
+  return STATE_NAME_MAP[trimmed.toLowerCase()] ?? trimmed;
+}
+
 function getDataGovApiKey(): string | undefined {
   const key = process.env.DATA_GOV_API_KEY || process.env.DATA_GOV_IN_API_KEY;
   if (!key || key === "your_data_gov_in_api_key_here") return undefined;
@@ -66,11 +79,12 @@ export async function fetchMandiPrices(
   const timer = setTimeout(() => controller.abort(), MANDI_API_CONFIG.timeoutMs);
 
   try {
+    const normalizedState = normalizeAgmarknetState(state);
     const url = new URL(MANDI_API_CONFIG.baseUrl);
     url.searchParams.set("api-key", apiKey);
     url.searchParams.set("format", "json");
     url.searchParams.set("limit", "50");
-    url.searchParams.set("filters[state]", state);
+    url.searchParams.set("filters[state]", normalizedState);
     url.searchParams.set("filters[commodity]", crop);
 
     const res = await fetch(url.toString(), {
@@ -135,11 +149,12 @@ export async function fetchLiveMarketsForState(
   const timer = setTimeout(() => controller.abort(), MANDI_API_CONFIG.timeoutMs);
 
   try {
+    const normalizedState = normalizeAgmarknetState(state);
     const url = new URL(MANDI_API_CONFIG.baseUrl);
     url.searchParams.set("api-key", apiKey);
     url.searchParams.set("format", "json");
     url.searchParams.set("limit", "50");
-    url.searchParams.set("filters[state]", state);
+    url.searchParams.set("filters[state]", normalizedState);
     url.searchParams.set("filters[commodity]", crop);
 
     const res = await fetch(url.toString(), {

@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import mandisData from "@/data/mandis.json";
 import farmersData from "@/data/farmers.json";
+import panIndiaSnapshot from "@/data/snapshots/pan-india-mandis.json";
 import { DEFAULT_DEMO_ORIGINS, MODEL_ASSUMPTIONS } from "@/lib/config";
 import { geocodeMandi, geocodeUserLocation } from "@/lib/geocoding";
 import {
@@ -22,6 +23,62 @@ import { fetchMaxTemp } from "@/lib/weather/fetchWeather";
 
 function sleep(ms: number) {
   return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+interface PanIndiaMandiEntry {
+  id: string;
+  name: string;
+  district: string;
+  state: string;
+  lat: number;
+  lng: number;
+  prices: Record<string, number>;
+}
+
+function getPanIndiaFallbackMandis(
+  origin: LatLng,
+  state: string,
+  crop: string
+): {
+  mandis: MandiInfo[];
+  pricesByMandi: Record<string, number>;
+  priceDate: string;
+} {
+  const entries = panIndiaSnapshot.mandis as PanIndiaMandiEntry[];
+  const lowerState = state.toLowerCase();
+
+  const sorted = [...entries].sort((a, b) => {
+    const aSame = a.state.toLowerCase() === lowerState ? 0 : 1;
+    const bSame = b.state.toLowerCase() === lowerState ? 0 : 1;
+    if (aSame !== bSame) return aSame - bSame;
+    return (
+      haversineKm(origin, { lat: a.lat, lng: a.lng }) -
+      haversineKm(origin, { lat: b.lat, lng: b.lng })
+    );
+  });
+
+  const top4 = sorted.slice(0, 4);
+  const mandis: MandiInfo[] = [];
+  const pricesByMandi: Record<string, number> = {};
+
+  for (const item of top4) {
+    mandis.push({
+      id: item.id,
+      name: item.name,
+      district: item.district,
+      state: item.state,
+      lat: item.lat,
+      lng: item.lng,
+      agmarknetMarket: item.name,
+    });
+    pricesByMandi[item.id] = item.prices[crop] ?? item.prices.Tomato ?? 2400;
+  }
+
+  return {
+    mandis,
+    pricesByMandi,
+    priceDate: panIndiaSnapshot.priceDate,
+  };
 }
 
 function generateSimulatedFarmers(
@@ -150,53 +207,52 @@ export async function POST(request: Request) {
       resolvedLocationName = geocoded.displayName;
 
       const liveMarkets = await fetchLiveMarketsForState(crop, effectiveState, 4);
-      if (!liveMarkets || liveMarkets.markets.length === 0) {
-        return NextResponse.json(
-          {
-            error: `No live Agmarknet ${crop} prices found for ${effectiveState} right now. Try another crop (Tomato / Onion / Potato) or click "Bhopal Demo".`,
-          },
-          { status: 404 }
-        );
-      }
+      if (liveMarkets && liveMarkets.markets.length > 0) {
+        // Resolve mandi coordinates sequentially with 300ms spacing for Nominatim politeness
+        for (let i = 0; i < liveMarkets.markets.length; i++) {
+          const quote = liveMarkets.markets[i];
+          if (i > 0) await sleep(300);
+          const coords = await geocodeMandi(
+            quote.market,
+            quote.district,
+            quote.state
+          );
+          if (!coords) continue;
 
-      // Resolve mandi coordinates sequentially with 300ms spacing for Nominatim politeness
-      for (let i = 0; i < liveMarkets.markets.length; i++) {
-        const quote = liveMarkets.markets[i];
-        if (i > 0) await sleep(300);
-        const coords = await geocodeMandi(
-          quote.market,
-          quote.district,
-          quote.state
-        );
-        if (!coords) continue;
+          const id = `live-${quote.market
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")}-${i}`;
 
-        const id = `live-${quote.market
-          .toLowerCase()
-          .replace(/[^a-z0-9]+/g, "-")}-${i}`;
+          mandis.push({
+            id,
+            name: quote.market,
+            district: quote.district,
+            state: quote.state,
+            lat: coords.lat,
+            lng: coords.lng,
+            agmarknetMarket: quote.market,
+          });
+          pricesByMandi[id] = quote.modalPricePerQuintal;
+        }
 
-        mandis.push({
-          id,
-          name: quote.market,
-          district: quote.district,
-          state: quote.state,
-          lat: coords.lat,
-          lng: coords.lng,
-          agmarknetMarket: quote.market,
-        });
-        pricesByMandi[id] = quote.modalPricePerQuintal;
+        if (mandis.length > 0) {
+          priceSource = liveMarkets.priceSource;
+          priceDate = liveMarkets.priceDate;
+        }
       }
 
       if (mandis.length === 0) {
-        return NextResponse.json(
-          {
-            error: `Found Agmarknet markets in ${effectiveState}, but could not resolve mandi coordinates. Try another city or click "Bhopal Demo".`,
-          },
-          { status: 404 }
+        // Graceful Pan-India regional snapshot fallback when live Agmarknet is unavailable
+        const fallback = getPanIndiaFallbackMandis(
+          effectiveLocation,
+          effectiveState,
+          crop
         );
+        mandis = fallback.mandis;
+        pricesByMandi = fallback.pricesByMandi;
+        priceSource = "cache";
+        priceDate = fallback.priceDate;
       }
-
-      priceSource = liveMarkets.priceSource;
-      priceDate = liveMarkets.priceDate;
     } else {
       // Calibrated Bhopal / MP demo & offline fallback path
       const allMandis = mandisData as MandiInfo[];

@@ -5,13 +5,12 @@ import { DEFAULT_DEMO_ORIGINS } from "@/lib/config";
 import { UI_TEXT, type Lang } from "@/lib/i18n";
 import {
   Sprout,
-  MapPin,
   Scale,
   Clock,
   ArrowRight,
   Search,
-  Sparkles,
   Loader2,
+  MapPin,
 } from "lucide-react";
 
 interface FarmerFormProps {
@@ -23,6 +22,7 @@ interface FarmerFormProps {
 }
 
 const QUANTITY_PRESETS = [250, 500, 1000, 2000];
+const CITY_QUICK_PICKS = ["Bhopal", "Nashik", "Lucknow", "Kolar"] as const;
 
 export function FarmerForm({
   value,
@@ -34,18 +34,25 @@ export function FarmerForm({
   const t = UI_TEXT[lang];
   const isDynamicSearch = Boolean(value.locationQuery?.trim());
 
-  const handleBhopalDemo = () => {
+  const handleQuickCity = (city: (typeof CITY_QUICK_PICKS)[number]) => {
+    if (city === "Bhopal") {
+      const next: CompareRequest = {
+        ...value,
+        state: "Madhya Pradesh",
+        location: {
+          lat: DEFAULT_DEMO_ORIGINS[0].lat,
+          lng: DEFAULT_DEMO_ORIGINS[0].lng,
+        },
+        locationQuery: "",
+      };
+      onChange(next);
+      onSubmit(next);
+      return;
+    }
+
     const next: CompareRequest = {
       ...value,
-      crop: "Tomato",
-      state: "Madhya Pradesh",
-      quantityKg: 500,
-      location: {
-        lat: DEFAULT_DEMO_ORIGINS[0].lat,
-        lng: DEFAULT_DEMO_ORIGINS[0].lng,
-      },
-      locationQuery: "",
-      tempOffsetC: 0,
+      locationQuery: city,
     };
     onChange(next);
     onSubmit(next);
@@ -83,32 +90,50 @@ export function FarmerForm({
         </div>
       </div>
 
-      {/* Pan-India City/Pincode Search + 1-Click Bhopal Demo */}
-      <div className="mb-4 flex flex-col gap-2 rounded-xl border border-[var(--border)] bg-[var(--muted)]/60 p-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
+      {/* Unified City / Pincode Search + Quick-Pick Pills */}
+      <div className="mb-4 space-y-2.5 rounded-xl border border-[var(--border)] bg-[var(--muted)]/60 p-3">
+        <div className="relative">
           <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--muted-foreground)]" />
           <input
             type="text"
             value={value.locationQuery ?? ""}
             onChange={(e) => onChange({ ...value, locationQuery: e.target.value })}
             placeholder={t.searchPlaceholder}
+            aria-label="Search any Indian city or pincode"
             className="h-10 w-full rounded-lg border border-[var(--input)] bg-[var(--background)] pl-9 pr-3 text-sm text-[var(--foreground)] placeholder:text-[var(--muted-foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
           />
         </div>
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={handleBhopalDemo}
-            disabled={loading}
-            className="inline-flex h-10 items-center gap-1.5 rounded-lg border border-[var(--primary)]/40 bg-[var(--secondary)] px-3 text-xs font-bold text-[var(--secondary-foreground)] transition hover:opacity-85 disabled:opacity-50"
-          >
-            <Sparkles className="h-3.5 w-3.5 text-[var(--primary)]" />
-            {t.bhopalDemo}
-          </button>
+
+        <div className="flex flex-wrap items-center gap-1.5">
+          <span className="flex items-center gap-1 text-xs text-[var(--muted-foreground)]">
+            <MapPin className="h-3 w-3" /> Quick cities:
+          </span>
+          {CITY_QUICK_PICKS.map((city) => {
+            const isActive =
+              city === "Bhopal"
+                ? !isDynamicSearch
+                : value.locationQuery?.trim().toLowerCase() === city.toLowerCase();
+
+            return (
+              <button
+                key={city}
+                type="button"
+                disabled={loading}
+                onClick={() => handleQuickCity(city)}
+                className={`cursor-pointer rounded-full px-3 py-1 text-xs font-semibold transition disabled:opacity-50 ${
+                  isActive
+                    ? "bg-[var(--primary)] text-[var(--primary-foreground)]"
+                    : "bg-[var(--secondary)] text-[var(--secondary-foreground)] hover:opacity-85"
+                }`}
+              >
+                {city}
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-3 sm:grid-cols-3">
         <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--muted-foreground)]">
           <span className="flex items-center gap-1">
             <Sprout className="h-3.5 w-3.5" /> {t.crop}
@@ -131,7 +156,7 @@ export function FarmerForm({
           <input
             type="number"
             min={50}
-            max={5000}
+            max={50000}
             step={50}
             value={value.quantityKg}
             onChange={(e) =>
@@ -142,32 +167,6 @@ export function FarmerForm({
             }
             className="h-10 rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 font-mono-tabular text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)]"
           />
-        </label>
-
-        <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--muted-foreground)]">
-          <span className="flex items-center gap-1">
-            <MapPin className="h-3.5 w-3.5" /> {t.presetOrigin}
-          </span>
-          <select
-            disabled={isDynamicSearch}
-            value={`${value.location.lat},${value.location.lng}`}
-            onChange={(e) => {
-              const [lat, lng] = e.target.value.split(",").map(Number);
-              onChange({
-                ...value,
-                location: { lat, lng },
-                locationQuery: "",
-                state: "Madhya Pradesh",
-              });
-            }}
-            className="h-10 cursor-pointer rounded-lg border border-[var(--input)] bg-[var(--background)] px-3 text-sm font-medium text-[var(--foreground)] focus:outline-none focus:ring-2 focus:ring-[var(--ring)] disabled:opacity-50"
-          >
-            {DEFAULT_DEMO_ORIGINS.map((loc) => (
-              <option key={loc.name} value={`${loc.lat},${loc.lng}`}>
-                {loc.name}
-              </option>
-            ))}
-          </select>
         </label>
 
         <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--muted-foreground)]">

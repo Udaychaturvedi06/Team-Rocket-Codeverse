@@ -1,0 +1,150 @@
+{
+  "priceDate": "2026-11-28",
+  "sourceNote": "Committed Pan-India regional APMC baseline snapshot for offline/fallback reliability",
+  "mandis": [
+    {
+      "id": "mh-lasalgaon",
+      "name": "Lasalgaon APMC (Nashik)",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "lat": 20.1456,
+      "lng": 74.2292,
+      "prices": { "Tomato": 2450, "Onion": 2850, "Potato": 1950 }
+    },
+    {
+      "id": "mh-nashik",
+      "name": "Nashik (Panchavati Mandi)",
+      "district": "Nashik",
+      "state": "Maharashtra",
+      "lat": 20.0063,
+      "lng": 73.791,
+      "prices": { "Tomato": 2250, "Onion": 2650, "Potato": 1850 }
+    },
+    {
+      "id": "mh-pune",
+      "name": "Pune (Gultekdi Market Yard)",
+      "district": "Pune",
+      "state": "Maharashtra",
+      "lat": 18.4985,
+      "lng": 73.869,
+      "prices": { "Tomato": 2750, "Onion": 2950, "Potato": 2100 }
+    },
+    {
+      "id": "mh-vashi",
+      "name": "Navi Mumbai (Vashi APMC)",
+      "district": "Thane",
+      "state": "Maharashtra",
+      "lat": 19.0688,
+      "lng": 73.0085,
+      "prices": { "Tomato": 2950, "Onion": 3100, "Potato": 2250 }
+    },
+    {
+      "id": "up-lucknow",
+      "name": "Lucknow (Dubagga Mandi)",
+      "district": "Lucknow",
+      "state": "Uttar Pradesh",
+      "lat": 26.8685,
+      "lng": 80.8695,
+      "prices": { "Tomato": 2150, "Onion": 2200, "Potato": 1550 }
+    },
+    {
+      "id": "up-barabanki",
+      "name": "Barabanki Mandi",
+      "district": "Barabanki",
+      "state": "Uttar Pradesh",
+      "lat": 26.9255,
+      "lng": 81.1865,
+      "prices": { "Tomato": 2400, "Onion": 2350, "Potato": 1650 }
+    },
+    {
+      "id": "up-kanpur",
+      "name": "Kanpur (Chakeri Mandi)",
+      "district": "Kanpur Nagar",
+      "state": "Uttar Pradesh",
+      "lat": 26.4256,
+      "lng": 80.3832,
+      "prices": { "Tomato": 2620, "Onion": 2500, "Potato": 1780 }
+    },
+    {
+      "id": "up-agra",
+      "name": "Agra (Sikandra Mandi)",
+      "district": "Agra",
+      "state": "Uttar Pradesh",
+      "lat": 27.2116,
+      "lng": 77.9498,
+      "prices": { "Tomato": 2750, "Onion": 2580, "Potato": 1720 }
+    },
+    {
+      "id": "ka-kolar",
+      "name": "Kolar APMC",
+      "district": "Kolar",
+      "state": "Karnataka",
+      "lat": 13.1367,
+      "lng": 78.1292,
+      "prices": { "Tomato": 2350, "Onion": 2500, "Potato": 2050 }
+    },
+    {
+      "id": "ka-bengaluru",
+      "name": "Bengaluru (Yeshwanthpur APMC)",
+      "district": "Bengaluru Urban",
+      "state": "Karnataka",
+      "lat": 13.0285,
+      "lng": 77.5409,
+      "prices": { "Tomato": 2780, "Onion": 2850, "Potato": 2200 }
+    },
+    {
+      "id": "ka-chikkaballapur",
+      "name": "Chikkaballapur APMC",
+      "district": "Chikkaballapur",
+      "state": "Karnataka",
+      "lat": 13.4355,
+      "lng": 77.7315,
+      "prices": { "Tomato": 2480, "Onion": 2550, "Potato": 2100 }
+    },
+    {
+      "id": "ka-mysuru",
+      "name": "Mysuru (Bandipalya APMC)",
+      "district": "Mysuru",
+      "state": "Karnataka",
+      "lat": 12.2634,
+      "lng": 76.6478,
+      "prices": { "Tomato": 2650, "Onion": 2750, "Potato": 2180 }
+    },
+    {
+      "id": "dl-azadpur",
+      "name": "Delhi (Azadpur Mandi)",
+      "district": "North Delhi",
+      "state": "NCT of Delhi",
+      "lat": 28.7147,
+      "lng": 77.1726,
+      "prices": { "Tomato": 2850, "Onion": 2900, "Potato": 1850 }
+    },
+    {
+      "id": "gj-ahmedabad",
+      "name": "Ahmedabad (Vasna APMC)",
+      "district": "Ahmedabad",
+      "state": "Gujarat",
+      "lat": 22.9968,
+      "lng": 72.5484,
+      "prices": { "Tomato": 2550, "Onion": 2600, "Potato": 1900 }
+    },
+    {
+      "id": "rj-jaipur",
+      "name": "Jaipur (Muhana Mandi)",
+      "district": "Jaipur",
+      "state": "Rajasthan",
+      "lat": 26.7982,
+      "lng": 75.7647,
+      "prices": { "Tomato": 2480, "Onion": 2520, "Potato": 1750 }
+    },
+    {
+      "id": "pb-ludhiana",
+      "name": "Ludhiana (Gill Road Mandi)",
+      "district": "Ludhiana",
+      "state": "Punjab",
+      "lat": 30.8654,
+      "lng": 75.8551,
+      "prices": { "Tomato": 2600, "Onion": 2450, "Potato": 1620 }
+    }
+  ]
+}
