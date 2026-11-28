@@ -99,11 +99,15 @@ const CSS = `
   width: 108px;
   height: 36px;
 }
-@media (max-width: 480px) {
+@media (max-width: 639px) {
   .nt-stage {
     padding: 3px;
-    height: 40px;
+    height: 36px;
     gap: 0;
+  }
+  .nt-btn {
+    width: 30px;
+    height: 30px;
   }
   .nt-canvas-wrap {
     display: none;

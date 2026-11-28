@@ -44,6 +44,15 @@ const MandiMap = dynamic(
 type SimTab = "rankings" | "map" | "pooling";
 type RankingsView = "split" | "grid";
 
+function getNext0600Ist(): string {
+  const nowIst = new Date(Date.now() + 330 * 60 * 1000);
+  const target = new Date(nowIst);
+  if (nowIst.getUTCHours() >= 6) {
+    target.setUTCDate(target.getUTCDate() + 1);
+  }
+  return `${target.toISOString().slice(0, 10)}T06:00`;
+}
+
 export default function HomePage() {
   const [request, setRequest] = useState<CompareRequest>({
     crop: "Tomato",
@@ -66,6 +75,7 @@ export default function HomePage() {
   const [rankingsView, setRankingsView] = useState<RankingsView>("split");
   const [selectedMandiId, setSelectedMandiId] = useState<string | null>(null);
   const sliderTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const scrollOnResultRef = useRef(false);
 
   const runCompare = useCallback(async (payload: CompareRequest) => {
     setLoading(true);
@@ -81,7 +91,17 @@ export default function HomePage() {
         throw new Error(json?.error || `Compare failed (${res.status})`);
       }
       setData(json as CompareResponse);
+      if (scrollOnResultRef.current) {
+        scrollOnResultRef.current = false;
+        setTimeout(() => {
+          const target =
+            document.getElementById("simulator-tabs") ??
+            document.getElementById("simulator");
+          target?.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 80);
+      }
     } catch (err) {
+      scrollOnResultRef.current = false;
       setData(null);
       setError(err instanceof Error ? err.message : "Failed to load mandi comparison");
     } finally {
@@ -90,36 +110,43 @@ export default function HomePage() {
   }, []);
 
   useEffect(() => {
+    const nextDispatch = getNext0600Ist();
     const params = new URLSearchParams(window.location.search);
     const cropParam = params.get("crop");
-    if (
-      cropParam &&
-      (SUPPORTED_CROPS as readonly string[]).includes(cropParam)
-    ) {
-      const next = { ...request, crop: cropParam as CropName };
-      setRequest(next);
-      void runCompare(next);
-      return;
-    }
-    void runCompare(request);
+    const nextCrop =
+      cropParam && (SUPPORTED_CROPS as readonly string[]).includes(cropParam)
+        ? (cropParam as CropName)
+        : request.crop;
+
+    const next = { ...request, crop: nextCrop, dispatchTime: nextDispatch };
+    setRequest(next);
+    void runCompare(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const scrollToSimulatorTab = useCallback((tab: SimTab) => {
+    setActiveTab(tab);
+    requestAnimationFrame(() => {
+      const target =
+        document.getElementById("simulator-tabs") ??
+        document.getElementById("simulator");
+      target?.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   }, []);
 
   useEffect(() => {
     const syncHash = () => {
       const hash = window.location.hash;
       if (hash === "#map") {
-        setActiveTab("map");
-        document.getElementById("simulator")?.scrollIntoView({ behavior: "smooth" });
+        setTimeout(() => scrollToSimulatorTab("map"), 80);
       } else if (hash === "#pooling") {
-        setActiveTab("pooling");
-        document.getElementById("simulator")?.scrollIntoView({ behavior: "smooth" });
+        setTimeout(() => scrollToSimulatorTab("pooling"), 80);
       }
     };
     syncHash();
     window.addEventListener("hashchange", syncHash);
     return () => window.removeEventListener("hashchange", syncHash);
-  }, []);
+  }, [scrollToSimulatorTab]);
 
   const handleTempOffsetChange = (tempOffsetC: number) => {
     const next = { ...request, tempOffsetC };
@@ -163,44 +190,52 @@ export default function HomePage() {
             aria-label="Primary sections"
             className="hidden items-center gap-6 text-xs font-medium text-[var(--muted-foreground)] md:flex"
           >
-            <a href="#about" className="transition hover:text-[var(--foreground)]">
+            <a href="#about" className="whitespace-nowrap transition hover:text-[var(--foreground)]">
               {t.navAbout}
             </a>
             <a
               href="#simulator"
               onClick={() => setActiveTab("rankings")}
-              className="transition hover:text-[var(--foreground)]"
+              className="whitespace-nowrap transition hover:text-[var(--foreground)]"
             >
-              Live Simulator
+              {t.navSimulator}
             </a>
             <a
-              href="#simulator"
-              onClick={() => setActiveTab("map")}
-              className="transition hover:text-[var(--foreground)]"
+              href="#map"
+              onClick={(e) => {
+                e.preventDefault();
+                window.history.replaceState(null, "", "#map");
+                scrollToSimulatorTab("map");
+              }}
+              className="whitespace-nowrap transition hover:text-[var(--foreground)]"
             >
-              Route Map
+              {t.navMap}
             </a>
             <a
-              href="#simulator"
-              onClick={() => setActiveTab("pooling")}
-              className="transition hover:text-[var(--foreground)]"
+              href="#pooling"
+              onClick={(e) => {
+                e.preventDefault();
+                window.history.replaceState(null, "", "#pooling");
+                scrollToSimulatorTab("pooling");
+              }}
+              className="whitespace-nowrap transition hover:text-[var(--foreground)]"
             >
-              Transport Pool
+              {t.navPooling}
             </a>
             <Link
               href="/crop-advisor"
-              className="rounded-full bg-[var(--secondary)] px-2.5 py-1 font-semibold text-[var(--primary)] transition hover:opacity-85"
+              className="whitespace-nowrap rounded-full bg-[var(--secondary)] px-2.5 py-1 font-semibold text-[var(--primary)] transition hover:opacity-85"
             >
-              CropAdvisor
+              {t.navAdvisor}
             </Link>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <button
               type="button"
               onClick={() => setLang((prev) => (prev === "en" ? "hi" : "en"))}
               aria-label="Toggle language"
-              className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-full bg-[#e7efe2] px-3 text-xs font-bold text-[#142216] shadow-[4px_4px_10px_#c4d1bd,-4px_-4px_10px_#ffffff] transition hover:scale-[1.02] active:scale-[0.97] dark:bg-[#132017] dark:text-[#eef5ee] dark:shadow-[4px_4px_10px_#070d09,-4px_-4px_10px_#1f3325] sm:h-11"
+              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full bg-[#e7efe2] px-2.5 text-[11px] font-bold text-[#142216] shadow-[4px_4px_10px_#c4d1bd,-4px_-4px_10px_#ffffff] transition hover:scale-[1.02] active:scale-[0.97] dark:bg-[#132017] dark:text-[#eef5ee] dark:shadow-[4px_4px_10px_#070d09,-4px_-4px_10px_#1f3325] sm:h-11 sm:px-3 sm:text-xs"
             >
               <span className={lang === "en" ? "text-[var(--primary)]" : "opacity-60"}>
                 EN
@@ -210,7 +245,7 @@ export default function HomePage() {
                 हिंदी
               </span>
             </button>
-            {data && <AssumptionsModal assumptions={data.assumptions} />}
+            {data && <AssumptionsModal assumptions={data.assumptions} lang={lang} />}
             <ThemeToggle />
           </div>
         </div>
@@ -244,18 +279,39 @@ export default function HomePage() {
         </div>
 
         <main id="simulator" className="relative z-10 mx-auto max-w-6xl scroll-mt-20 px-4 py-16 sm:px-6 sm:py-24">
-          <div className="mb-8 flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+          <div className="mb-8 flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
             <div>
               <h2 className="font-display text-2xl font-extrabold tracking-tight sm:text-4xl">
-                Live Mandi Decision Simulator
+                {t.simTitle}
               </h2>
               <p className="mt-1.5 text-sm text-[var(--muted-foreground)]">
-                {t.subtitle} · Compare net realization across Indian mandis after Q10 spoilage and freight.
+                {t.subtitle} · {t.simSub}
               </p>
+              {data && (
+                <div className="mt-2.5 flex flex-wrap items-center gap-2 font-mono-tabular text-[11px]">
+                  <span
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 font-semibold ${
+                      data.meta.priceSource === "cache"
+                        ? "border-amber-500/40 bg-amber-500/12 text-amber-700 dark:text-amber-300"
+                        : "border-emerald-500/40 bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
+                    }`}
+                  >
+                    {data.meta.priceSource === "cache"
+                      ? `${t.cachedPricesBadge} (${data.meta.priceDate})`
+                      : `${t.snapshotPricesBadge} (${data.meta.priceDate})`}
+                  </span>
+                  {data.meta.weatherSource === "fallback" && (
+                    <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/12 px-2.5 py-0.5 font-semibold text-amber-700 dark:text-amber-300">
+                      <Thermometer className="h-3 w-3" />
+                      {t.fallbackTempBadge}
+                    </span>
+                  )}
+                </div>
+              )}
             </div>
             {loading && (
               <span className="font-mono-tabular text-xs font-medium text-[var(--primary)]">
-                Recalculating...
+                {t.recalculating}
               </span>
             )}
           </div>
@@ -264,7 +320,10 @@ export default function HomePage() {
             <FarmerForm
               value={request}
               onChange={setRequest}
-              onSubmit={(override) => void runCompare(override ?? request)}
+              onSubmit={(override) => {
+                scrollOnResultRef.current = true;
+                void runCompare(override ?? request);
+              }}
               loading={loading}
               lang={lang}
             />
@@ -315,11 +374,15 @@ export default function HomePage() {
                     )}
                     winnerMandiName={data.winner.mandiName}
                     winnerTravelHours={data.results[0].travelHours}
+                    lang={lang}
                   />
                 )}
 
                 {/* Clean Segmented Glass View Tabs */}
-                <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
+                <div
+                  id="simulator-tabs"
+                  className="flex scroll-mt-20 flex-wrap items-center justify-between gap-3 pt-2"
+                >
                   <div
                     role="tablist"
                     aria-label="Simulator views"
@@ -344,7 +407,7 @@ export default function HomePage() {
                         />
                       )}
                       <BarChart3 className="relative z-10 h-3.5 w-3.5 shrink-0" />
-                      <span className="relative z-10">Mandi Rankings ({data.results.length})</span>
+                      <span className="relative z-10">{t.tabRankings} ({data.results.length})</span>
                     </button>
                     <button
                       type="button"
@@ -365,7 +428,7 @@ export default function HomePage() {
                         />
                       )}
                       <MapPin className="relative z-10 h-3.5 w-3.5 shrink-0" />
-                      <span className="relative z-10">Route Map</span>
+                      <span className="relative z-10">{t.tabMap}</span>
                     </button>
                     <button
                       type="button"
@@ -387,7 +450,7 @@ export default function HomePage() {
                       )}
                       <Users className="relative z-10 h-3.5 w-3.5 shrink-0" />
                       <span className="relative z-10">
-                        Transport Pool (Saves ₹{data.pooling.userSavings.toLocaleString("en-IN")})
+                        {t.tabPooling} ({t.saves} ₹{data.pooling.userSavings.toLocaleString("en-IN")})
                       </span>
                     </button>
                   </div>
@@ -416,7 +479,7 @@ export default function HomePage() {
                           />
                         )}
                         <Columns2 className="relative z-10 h-3.5 w-3.5" />
-                        <span className="relative z-10">Split View</span>
+                        <span className="relative z-10">{t.viewSplit}</span>
                       </button>
                       <button
                         type="button"
@@ -436,7 +499,7 @@ export default function HomePage() {
                           />
                         )}
                         <LayoutGrid className="relative z-10 h-3.5 w-3.5" />
-                        <span className="relative z-10">All Cards Grid</span>
+                        <span className="relative z-10">{t.viewGrid}</span>
                       </button>
                     </div>
                   )}
@@ -519,7 +582,7 @@ export default function HomePage() {
                                         ₹{mandi.netEarnings.toLocaleString("en-IN")}
                                       </p>
                                       <p className="font-mono-tabular text-[11px] text-amber-600 dark:text-amber-400">
-                                        -{(mandi.totalLossFraction * 100).toFixed(1)}% loss
+                                        -{(mandi.totalLossFraction * 100).toFixed(1)}% {t.lossLabel}
                                       </p>
                                     </div>
                                   </motion.button>
@@ -541,6 +604,7 @@ export default function HomePage() {
                                     <MandiCard
                                       mandi={selectedMandi}
                                       isWinner={selectedMandi.mandiName === data.winner.mandiName}
+                                      lang={lang}
                                     />
                                   </motion.div>
                                 )}
@@ -571,6 +635,7 @@ export default function HomePage() {
                                 <MandiCard
                                   mandi={mandi}
                                   isWinner={mandi.mandiName === data.winner.mandiName}
+                                  lang={lang}
                                 />
                               </motion.div>
                             ))}
@@ -645,6 +710,7 @@ export default function HomePage() {
       <RallyWordmarkFooter
         word="agritwin"
         crop={request.crop}
+        lang={lang}
         contactLines={["Pan-India Mandi Intelligence", "Team Rocket · Codeverse"]}
       />
     </div>

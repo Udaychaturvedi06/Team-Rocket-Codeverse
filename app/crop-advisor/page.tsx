@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { type Lang } from "@/lib/i18n";
+import { UI_TEXT, type Lang } from "@/lib/i18n";
 import { CropAdvisorPanel } from "@/components/CropAdvisorPanel";
 import { AgriTwinLogo } from "@/components/AgriTwinLogo";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -11,6 +11,7 @@ import { ArrowLeft, Sprout } from "lucide-react";
 
 export default function CropAdvisorPage() {
   const [lang, setLang] = useState<Lang>("en");
+  const t = UI_TEXT[lang];
 
   return (
     <div className="min-h-screen overflow-x-clip bg-[var(--background)] text-[var(--foreground)]">
@@ -23,31 +24,31 @@ export default function CropAdvisorPage() {
             aria-label="Primary sections"
             className="hidden items-center gap-6 text-xs font-medium text-[var(--muted-foreground)] md:flex"
           >
-            <Link href="/#about" className="transition hover:text-[var(--foreground)]">
-              {lang === "hi" ? "हमारे बारे में" : "About"}
+            <Link href="/#about" className="whitespace-nowrap transition hover:text-[var(--foreground)]">
+              {t.navAbout}
             </Link>
-            <Link href="/#simulator" className="transition hover:text-[var(--foreground)]">
-              Live Simulator
+            <Link href="/#simulator" className="whitespace-nowrap transition hover:text-[var(--foreground)]">
+              {t.navSimulator}
             </Link>
-            <Link href="/#simulator" className="transition hover:text-[var(--foreground)]">
-              Route Map
+            <Link href="/#map" className="whitespace-nowrap transition hover:text-[var(--foreground)]">
+              {t.navMap}
             </Link>
-            <Link href="/#simulator" className="transition hover:text-[var(--foreground)]">
-              Transport Pool
+            <Link href="/#pooling" className="whitespace-nowrap transition hover:text-[var(--foreground)]">
+              {t.navPooling}
             </Link>
             <Link
               href="/crop-advisor"
-              className="rounded-full bg-[var(--primary)] px-2.5 py-1 font-semibold text-[var(--primary-foreground)] shadow-xs transition"
+              className="whitespace-nowrap rounded-full bg-[var(--primary)] px-2.5 py-1 font-semibold text-[var(--primary-foreground)] shadow-xs transition"
             >
-              CropAdvisor
+              {t.navAdvisor}
             </Link>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-3">
             <Link
               href="/"
               aria-label="Back to Mandi Simulator"
-              className="inline-flex h-10 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--card)]/70 px-2.5 text-xs font-semibold text-[var(--foreground)] md:hidden"
+              className="inline-flex h-9 items-center gap-1 rounded-full border border-[var(--border)] bg-[var(--card)]/70 px-2.5 text-xs font-semibold text-[var(--foreground)] md:hidden"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
             </Link>
@@ -55,7 +56,7 @@ export default function CropAdvisorPage() {
               type="button"
               onClick={() => setLang((prev) => (prev === "en" ? "hi" : "en"))}
               aria-label="Toggle language"
-              className="inline-flex h-10 cursor-pointer items-center gap-1 rounded-full bg-[#e7efe2] px-3 text-xs font-bold text-[#142216] shadow-[4px_4px_10px_#c4d1bd,-4px_-4px_10px_#ffffff] transition hover:scale-[1.02] active:scale-[0.97] dark:bg-[#132017] dark:text-[#eef5ee] dark:shadow-[4px_4px_10px_#070d09,-4px_-4px_10px_#1f3325] sm:h-11"
+              className="inline-flex h-9 cursor-pointer items-center gap-1 rounded-full bg-[#e7efe2] px-2.5 text-[11px] font-bold text-[#142216] shadow-[4px_4px_10px_#c4d1bd,-4px_-4px_10px_#ffffff] transition hover:scale-[1.02] active:scale-[0.97] dark:bg-[#132017] dark:text-[#eef5ee] dark:shadow-[4px_4px_10px_#070d09,-4px_-4px_10px_#1f3325] sm:h-11 sm:px-3 sm:text-xs"
             >
               <span className={lang === "en" ? "text-[var(--primary)]" : "opacity-60"}>
                 EN
@@ -112,6 +113,7 @@ export default function CropAdvisorPage() {
       <RallyWordmarkFooter
         word="agritwin"
         crop="Wheat"
+        lang={lang}
         contactLines={["Pan-India Mandi Intelligence", "Team Rocket · Codeverse"]}
       />
     </div>

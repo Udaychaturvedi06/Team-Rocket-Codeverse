@@ -1,6 +1,7 @@
 "use client";
 
 import type { MandiResult } from "@/lib/types";
+import { UI_TEXT, type Lang } from "@/lib/i18n";
 import {
   BarChart,
   Bar,
@@ -22,6 +23,7 @@ import {
 interface MandiCardProps {
   mandi: MandiResult;
   isWinner?: boolean;
+  lang?: Lang;
 }
 
 interface WaterfallDatum {
@@ -32,35 +34,36 @@ interface WaterfallDatum {
   fill: string;
 }
 
-function buildWaterfallData(mandi: MandiResult): WaterfallDatum[] {
+function buildWaterfallData(mandi: MandiResult, lang: Lang): WaterfallDatum[] {
+  const t = UI_TEXT[lang];
   const gross = mandi.grossValue;
   const afterSpoilage = Math.max(0, gross - mandi.lossValue);
   const net = Math.max(0, mandi.netEarnings);
 
   return [
     {
-      name: "Gross",
+      name: t.wfGross,
       base: 0,
       value: gross,
       displayAmount: gross,
       fill: "#16a34a",
     },
     {
-      name: "Spoilage",
+      name: t.wfSpoilage,
       base: afterSpoilage,
       value: mandi.lossValue,
       displayAmount: -mandi.lossValue,
       fill: "#f59e0b",
     },
     {
-      name: "Transport",
+      name: t.wfTransport,
       base: net,
       value: mandi.transportCost,
       displayAmount: -mandi.transportCost,
       fill: "#ef4444",
     },
     {
-      name: "Net",
+      name: t.wfNet,
       base: 0,
       value: net,
       displayAmount: net,
@@ -69,8 +72,9 @@ function buildWaterfallData(mandi: MandiResult): WaterfallDatum[] {
   ];
 }
 
-export function MandiCard({ mandi, isWinner }: MandiCardProps) {
-  const chartData = buildWaterfallData(mandi);
+export function MandiCard({ mandi, isWinner, lang = "en" }: MandiCardProps) {
+  const t = UI_TEXT[lang];
+  const chartData = buildWaterfallData(mandi, lang);
 
   return (
     <div
@@ -91,14 +95,14 @@ export function MandiCard({ mandi, isWinner }: MandiCardProps) {
             }`}
           >
             {isWinner && <Award className="h-3 w-3" />}
-            Rank #{mandi.rank}
+            {t.rankLabel} #{mandi.rank}
           </span>
 
           <h3 className="mt-2 text-lg font-bold tracking-tight">{mandi.mandiName}</h3>
           <p className="mt-0.5 flex flex-wrap items-center gap-2 font-mono-tabular text-xs text-[var(--muted-foreground)]">
             <span>{mandi.distanceKm.toFixed(1)} km</span>
             <span>·</span>
-            <span>{mandi.travelHours.toFixed(2)}h transit</span>
+            <span>{mandi.travelHours.toFixed(2)}h {t.transitLabel}</span>
             <span>·</span>
             <span className="inline-flex items-center gap-0.5 font-medium text-[var(--foreground)]">
               <Thermometer className="h-3 w-3 text-amber-500" />
@@ -108,7 +112,7 @@ export function MandiCard({ mandi, isWinner }: MandiCardProps) {
         </div>
 
         <div className="text-right">
-          <p className="text-xs font-medium text-[var(--muted-foreground)]">Net Earnings</p>
+          <p className="text-xs font-medium text-[var(--muted-foreground)]">{t.netEarnings}</p>
           <p className="font-mono-tabular text-2xl font-bold tracking-tight text-[var(--primary)]">
             ₹{mandi.netEarnings.toLocaleString("en-IN")}
           </p>
@@ -119,7 +123,7 @@ export function MandiCard({ mandi, isWinner }: MandiCardProps) {
       <div className="glass-inset mt-4 grid grid-cols-3 gap-2 rounded-xl p-3 text-xs">
         <div>
           <span className="flex items-center gap-1 text-[var(--muted-foreground)]">
-            <TrendingUp className="h-3.5 w-3.5 text-emerald-500" /> Listed
+            <TrendingUp className="h-3.5 w-3.5 text-emerald-500" /> {t.listedLabel}
           </span>
           <p className="mt-0.5 font-mono-tabular font-bold text-[var(--foreground)]">
             ₹{mandi.modalPricePerQuintal.toLocaleString("en-IN")}/qtl
@@ -127,7 +131,7 @@ export function MandiCard({ mandi, isWinner }: MandiCardProps) {
         </div>
         <div>
           <span className="flex items-center gap-1 text-[var(--muted-foreground)]">
-            <AlertTriangle className="h-3.5 w-3.5 text-amber-500" /> Spoilage
+            <AlertTriangle className="h-3.5 w-3.5 text-amber-500" /> {t.spoilageLabel}
           </span>
           <p className="mt-0.5 font-mono-tabular font-bold text-amber-600 dark:text-amber-400">
             -₹{mandi.lossValue.toLocaleString("en-IN")} ({(mandi.totalLossFraction * 100).toFixed(1)}%)
@@ -135,7 +139,7 @@ export function MandiCard({ mandi, isWinner }: MandiCardProps) {
         </div>
         <div>
           <span className="flex items-center gap-1 text-[var(--muted-foreground)]">
-            <Truck className="h-3.5 w-3.5 text-rose-500" /> Transport
+            <Truck className="h-3.5 w-3.5 text-rose-500" /> {t.transportLabel}
           </span>
           <p className="mt-0.5 font-mono-tabular font-bold text-rose-600 dark:text-rose-400">
             -₹{mandi.transportCost.toLocaleString("en-IN")}
@@ -146,7 +150,7 @@ export function MandiCard({ mandi, isWinner }: MandiCardProps) {
       {/* Recharts Waterfall Breakdown */}
       <div className="mt-4">
         <div className="mb-1.5 flex flex-wrap items-center justify-between gap-1 text-[11px] text-[var(--muted-foreground)]">
-          <span>Earnings Waterfall (₹)</span>
+          <span>{t.waterfallTitle}</span>
           <span className="font-medium text-[var(--foreground)]">
             {mandi.vehicleList?.length ? mandi.vehicleList.join(" + ") : mandi.vehicleClass}
           </span>

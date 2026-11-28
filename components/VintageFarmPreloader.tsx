@@ -94,7 +94,7 @@ export function VintageFarmPreloader() {
           <div className="relative flex w-full max-w-md flex-col items-center text-center">
             {/* Engraved Micro-Header */}
             <p className="font-mono-tabular text-[10px] font-semibold uppercase tracking-[0.26em] text-[#4c6251] dark:text-[#96ad9b]">
-              Harvest Ledger · Est. Pan-India
+              Harvest Ledger · Agmarknet Snapshot
             </p>
 
             {/* Wordmark */}

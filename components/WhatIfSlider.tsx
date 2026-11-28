@@ -66,11 +66,11 @@ export function WhatIfSlider({
             <div>
               <h3 className="text-sm font-bold sm:text-base">{t.heatTitle}</h3>
               <p className="text-xs text-[var(--muted-foreground)]">
-                Offset:{" "}
+                {t.heatOffset}{" "}
                 <span className="font-mono-tabular font-bold text-[var(--foreground)]">
                   {tempOffsetC >= 0 ? `+${tempOffsetC}°C` : `${tempOffsetC}°C`}
                 </span>
-                {tempOffsetC >= 5 && " · Q10 stress active"}
+                {tempOffsetC >= 5 && ` · ${t.heatStressActive}`}
               </p>
             </div>
           </div>
@@ -135,7 +135,7 @@ export function WhatIfSlider({
           seen
           active
           index={1}
-          label="Transit Heat"
+          label={t.transitHeatWidget}
           position={Math.min(0.92, Math.max(0.12, (effectiveTempC - 16) / 22))}
         />
       </div>

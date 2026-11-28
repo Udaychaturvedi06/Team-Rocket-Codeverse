@@ -28,7 +28,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "AgriTwin — Spoilage-Aware Mandi Intelligence",
   description:
-    "Decision-support for small Indian farmers: rank mandis by net earnings after spoilage and transport, test heat sensitivity, and simulate transport pooling.",
+    "Decision-support for Indian farmers: compare mandi net earnings using Agmarknet daily price snapshots, Q10 spoilage modelling, Open-Meteo temperatures, and Madhya Pradesh sample transport pooling.",
 };
 
 export default function RootLayout({
@@ -45,7 +45,7 @@ export default function RootLayout({
       <body className="min-h-screen antialiased">
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
+          defaultTheme="light"
           enableSystem={false}
           disableTransitionOnChange
         >

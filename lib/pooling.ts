@@ -27,18 +27,24 @@ export interface SimulatePoolingInput {
 const USER_DISPATCH_FLEX_HOURS = 3;
 const IST_OFFSET = "+05:30";
 
+/** Returns `YYYY-MM-DD` in IST (+05:30) for a given epoch timestamp. */
+export function getIstDateString(ms: number = Date.now()): string {
+  return new Date(ms + 330 * 60 * 1000).toISOString().slice(0, 10);
+}
+
 /**
  * Timezone-safe timestamp parser:
  * - Full ISO strings with `Z` or `±HH:MM` parse directly.
  * - Naive local strings (`YYYY-MM-DDTHH:mm[:ss]`) are anchored to IST (`+05:30`)
  *   so Vercel (UTC) and local Windows/Mac machines compute identical overlaps.
- * - Bare `HH:mm` strings are anchored to `2026-11-28` in IST.
+ * - Bare `HH:mm` strings anchor to `referenceDateIst` (or current IST date).
  */
-export function parseDispatchMs(value: string): number {
+export function parseDispatchMs(value: string, referenceDateIst?: string): number {
   const trimmed = value.trim();
   if (/^\d{2}:\d{2}(:\d{2})?$/.test(trimmed)) {
     const timePart = trimmed.length === 5 ? `${trimmed}:00` : trimmed;
-    const ms = Date.parse(`2026-11-28T${timePart}${IST_OFFSET}`);
+    const datePart = referenceDateIst ?? getIstDateString();
+    const ms = Date.parse(`${datePart}T${timePart}${IST_OFFSET}`);
     return Number.isNaN(ms) ? Date.now() : ms;
   }
 
@@ -51,6 +57,43 @@ export function parseDispatchMs(value: string): number {
 
   const ms = Date.parse(normalized);
   return Number.isNaN(ms) ? Date.now() : ms;
+}
+
+/**
+ * Re-anchors a sample farmer's dispatch window to the user's IST calendar date
+ * (and checks the previous IST day in case a midnight-crossing window started
+ * the night before), preserving time-of-day and window duration.
+ */
+function getAnchoredOverlapHours(
+  userStartMs: number,
+  userEndMs: number,
+  farmerWindowStart: string,
+  farmerWindowEnd: string
+): number {
+  const origStartMs = parseDispatchMs(farmerWindowStart);
+  const origEndMs = parseDispatchMs(farmerWindowEnd);
+  const durationMs = Math.max(0, origEndMs - origStartMs);
+  const startTimeIst = new Date(origStartMs + 330 * 60 * 1000)
+    .toISOString()
+    .slice(11, 19);
+
+  const userDateIst = getIstDateString(userStartMs);
+  const prevDateIst = getIstDateString(userStartMs - 24 * 60 * 60 * 1000);
+
+  let bestOverlap = 0;
+  for (const dateStr of [userDateIst, prevDateIst]) {
+    const anchoredStart = Date.parse(`${dateStr}T${startTimeIst}${IST_OFFSET}`);
+    if (!Number.isNaN(anchoredStart)) {
+      const overlap = getOverlapHours(
+        userStartMs,
+        userEndMs,
+        anchoredStart,
+        anchoredStart + durationMs
+      );
+      if (overlap > bestOverlap) bestOverlap = overlap;
+    }
+  }
+  return bestOverlap;
 }
 
 function getOverlapHours(
@@ -131,10 +174,13 @@ export function simulatePooling({
       continue;
     }
 
-    // 2. Dispatch window overlap >= 2 hours
-    const fStartMs = parseDispatchMs(farmer.dispatchWindowStart);
-    const fEndMs = parseDispatchMs(farmer.dispatchWindowEnd);
-    const overlapHours = getOverlapHours(userStartMs, userEndMs, fStartMs, fEndMs);
+    // 2. Dispatch window overlap >= 2 hours (re-anchored to user's IST date)
+    const overlapHours = getAnchoredOverlapHours(
+      userStartMs,
+      userEndMs,
+      farmer.dispatchWindowStart,
+      farmer.dispatchWindowEnd
+    );
 
     if (overlapHours < POOLING_CONFIG.minOverlapHours) {
       rejected.push({

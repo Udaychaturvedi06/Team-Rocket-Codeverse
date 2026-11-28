@@ -100,7 +100,7 @@ export function WinnerCard({
           index={0}
           prefix={winner.extraVsNearest > 0 ? "+₹" : "₹"}
           total={winner.extraVsNearest > 0 ? winner.extraVsNearest : 0}
-          label={winner.extraVsNearest > 0 ? "vs nearest" : "best local"}
+          label={winner.extraVsNearest > 0 ? t.vsNearestShort : t.bestLocalShort}
           data={earningsCurve ?? [5919, 6020, 9573, 9802]}
           labels={mandiLabels ?? ["Indore", "Dewas", "Bhopal", "Sehore"]}
         />

@@ -26,7 +26,7 @@ const ABOUT_CONTENT = {
         tag: "The Engine",
         title: "True Net Realization",
         detail:
-          "AgriTwin combines Agmarknet mandi prices, Open-Meteo transit temperatures, NABCONS post-harvest loss baselines, and OSRM road distances to rank mandis by real take-home profit—and pools nearby farmers into shared vehicles.",
+          "AgriTwin uses daily Agmarknet price snapshots, Open-Meteo transit temperatures, NABCONS post-harvest loss baselines, and OSRM road distances to rank mandis by real take-home profit—with a Madhya Pradesh sample farmer pooling simulation.",
       },
       {
         step: "03",
@@ -54,7 +54,7 @@ const ABOUT_CONTENT = {
         tag: "इंजन",
         title: "असली शुद्ध कमाई की गणना",
         detail:
-          "AgriTwin Agmarknet मंडी भाव, Open-Meteo तापमान, NABCONS खराबी डेटा और OSRM सड़क दूरी को मिलाकर असली मुनाफ़े के हिसाब से मंडी रैंक करता है—और पास के किसानों को साझा वाहन में जोड़ता है।",
+          "AgriTwin दैनिक Agmarknet भाव स्नैपशॉट, Open-Meteo तापमान, NABCONS खराबी डेटा और OSRM सड़क दूरी को मिलाकर असली मुनाफ़े के हिसाब से मंडी रैंक करता है—और मध्य प्रदेश के नमूना किसानों के साथ साझा वाहन पूलिंग दिखाता है।",
       },
       {
         step: "03",

@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react"
+import { CROP_LABELS, UI_TEXT, type Lang } from "@/lib/i18n"
 import { ChromaticButton } from "@/components/chromatic-button"
 
 /**
@@ -36,6 +37,7 @@ export interface RallyWordmarkFooterProps {
   hint?: string
   /** Active crop from the simulator ("Tomato" | "Onion" | "Potato"). */
   crop?: string
+  lang?: Lang
   ballColor?: string
   /** Keep a short rally going when nobody is playing. Off under reduced motion. */
   autoPlay?: boolean
@@ -745,6 +747,7 @@ export default function RallyWordmarkFooter({
   copyright = ["© 2026 AgriTwin", "Team Rocket"],
   hint,
   crop = "Tomato",
+  lang = "en",
   ballColor = "#e2321b",
   autoPlay = true,
   onSubscribe,
@@ -937,6 +940,31 @@ export default function RallyWordmarkFooter({
     setSent(true)
   }
 
+  const t = UI_TEXT[lang]
+  const resolvedHeadline = headline === "Contact us · Mandi alerts." ? t.footerHeadline : headline
+  const resolvedSubline =
+    subline === "Daily mandi alerts & Q10 heatwave warnings for Indian farmers."
+      ? t.footerSubline
+      : subline
+  const localizedLinks =
+    links === DEFAULT_LINKS
+      ? [
+          { label: t.navAbout, href: "/#about" },
+          { label: t.navSimulator, href: "/#simulator" },
+          { label: t.navMap, href: "/#map" },
+          { label: t.navPooling, href: "/#pooling" },
+          { label: t.navAdvisor, href: "/crop-advisor" },
+        ]
+      : links
+  const localizedSocials =
+    socials === DEFAULT_SOCIALS
+      ? [
+          { label: "GitHub", href: "https://github.com/Udaychaturvedi06/Team-Rocket-Codeverse" },
+          { label: t.footerPanIndia, href: "/#simulator" },
+        ]
+      : socials
+  const cropDisplay = (CROP_LABELS[crop]?.[lang] ?? crop).toLowerCase()
+
   return (
     <footer
       ref={rootRef}
@@ -948,8 +976,8 @@ export default function RallyWordmarkFooter({
       <div ref={topRef} className="rwf-top">
         <div className="rwf-intro">
           <p className="rwf-h">
-            <span>{headline}</span>
-            <span className="rwf-sub">{subline}</span>
+            <span>{resolvedHeadline}</span>
+            <span className="rwf-sub">{resolvedSubline}</span>
           </p>
           <form className="rwf-form" onSubmit={submit}>
             <input
@@ -958,7 +986,7 @@ export default function RallyWordmarkFooter({
               name="email"
               required
               aria-label="Email address"
-              placeholder={sent ? "Subscribed!" : "Your email for mandi alerts"}
+              placeholder={sent ? "Subscribed!" : t.footerEmailPlaceholder}
             />
             <ChromaticButton
               type="submit"
@@ -989,7 +1017,7 @@ export default function RallyWordmarkFooter({
           </form>
           {sent && (
             <span className="text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-              Subscribed! We&apos;ll send daily mandi alerts to your inbox.
+              {t.footerSubscribed}
             </span>
           )}
         </div>
@@ -1004,11 +1032,23 @@ export default function RallyWordmarkFooter({
           ))}
         </div>
         <nav className="rwf-col" aria-label="Footer">
-          {links.map((l) => (
+          {localizedLinks.map((l) => (
             <a
               key={l.label}
               className="rwf-a"
               href={l.href}
+              onClick={(e) => {
+                if (l.href.startsWith("/#") && window.location.pathname === "/") {
+                  e.preventDefault()
+                  const hash = l.href.slice(1)
+                  window.history.replaceState(null, "", hash)
+                  if (hash === "#about" || hash === "#simulator") {
+                    document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: "smooth" })
+                  } else {
+                    window.dispatchEvent(new HashChangeEvent("hashchange"))
+                  }
+                }
+              }}
               {...(l.href.startsWith("http")
                 ? { target: "_blank", rel: "noopener noreferrer" }
                 : {})}
@@ -1031,7 +1071,7 @@ export default function RallyWordmarkFooter({
           ))}
         </nav>
         <div className="rwf-col">
-          {socials.map((l) => (
+          {localizedSocials.map((l) => (
             <a
               key={l.label}
               className="rwf-a"
@@ -1052,12 +1092,12 @@ export default function RallyWordmarkFooter({
         </div>
       </div>
       <div ref={barRef} className="rwf-bar">
-        <span>{hint ?? `Keep the ${crop.toLowerCase()} up · tap it`}</span>
+        <span>{hint ?? `${t.footerHintPrefix} ${cropDisplay} ${t.footerHintSuffix}`}</span>
         <span>
-          Score <b>{score}</b>
+          {t.footerScore} <b>{score}</b>
         </span>
         <span>
-          Best <b>{best}</b>
+          {t.footerBest} <b>{best}</b>
         </span>
       </div>
       <button

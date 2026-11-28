@@ -9,16 +9,24 @@ export interface ColdStorageUnit {
 
 const COLD_STORAGES = rawColdStorages as ColdStorageUnit[];
 
-const SUPPORTED_STATES = [
-  "Chhattisgarh",
-  "Madhya Pradesh",
-  "Karnataka",
-  "Haryana",
-  "Odisha",
-  "Maharashtra",
-  "West Bengal",
-  "Himachal Pradesh",
-] as const;
+const SUPPORTED_STATES = Array.from(
+  new Set(COLD_STORAGES.map((u) => u.state))
+);
+
+const STATE_ALIASES: Record<string, string> = {
+  "nct of delhi": "Delhi",
+  "new delhi": "Delhi",
+  uttrakhand: "Uttarakhand",
+  orissa: "Odisha",
+  "jammu and kashmir": "Jammu & Kashmir",
+};
+
+function normalizeStateName(raw: string): string {
+  const lower = raw.trim().toLowerCase();
+  if (STATE_ALIASES[lower]) return STATE_ALIASES[lower];
+  const exact = SUPPORTED_STATES.find((s) => s.toLowerCase() === lower);
+  return exact ?? raw.trim();
+}
 
 /**
  * Extracts best-effort city and state from CompareMeta.resolvedLocationName
@@ -34,15 +42,17 @@ export function resolveCityAndState(
     .map((p) => p.trim())
     .filter(Boolean);
 
+  const matchedPart = parts.find((p) => {
+    const norm = normalizeStateName(p);
+    return SUPPORTED_STATES.some((s) => s.toLowerCase() === norm.toLowerCase());
+  });
+
   const matchedState =
-    parts.find((p) =>
-      SUPPORTED_STATES.some((s) => s.toLowerCase() === p.toLowerCase())
-    ) ??
+    (matchedPart ? normalizeStateName(matchedPart) : undefined) ??
     SUPPORTED_STATES.find((s) =>
       (resolvedLocationName ?? "").toLowerCase().includes(s.toLowerCase())
     ) ??
-    fallbackState ??
-    "";
+    normalizeStateName(fallbackState ?? "");
 
   const city = parts[0] || locationQuery?.trim() || "Bhopal";
   return { city, state: matchedState };
@@ -51,14 +61,14 @@ export function resolveCityAndState(
 /**
  * Returns up to `limit` NHB-assisted cold storages for the searched city/state.
  * Prioritizes district/place matches with `city`, then fills remaining slots
- * from the same `state`. Returns [] cleanly if the state is not in the 8-state dataset.
+ * from the same `state`. Returns [] cleanly if the state is not in the dataset.
  */
 export function getNearbyColdStorages(
   city: string,
   state: string,
   limit = 5
 ): ColdStorageUnit[] {
-  const normState = state.trim().toLowerCase();
+  const normState = normalizeStateName(state).toLowerCase();
   if (!normState) return [];
 
   const stateMatches = COLD_STORAGES.filter(

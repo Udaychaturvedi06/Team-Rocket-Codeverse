@@ -6,7 +6,8 @@ import {
   selectVehicleCombination,
 } from "@/lib/transport";
 import { rankMandis, type MandiCandidateInput } from "@/lib/ranking";
-import { parseDispatchMs, simulatePooling } from "@/lib/pooling";
+import { getIstDateString, parseDispatchMs, simulatePooling } from "@/lib/pooling";
+import farmersData from "@/data/farmers.json";
 import { getCachedMandiPrices } from "@/lib/mandi/cache";
 import { SUPPORTED_CROPS } from "@/lib/types";
 import type { Farmer, MandiInfo } from "@/lib/types";
@@ -179,13 +180,102 @@ describe("Crop Baselines & Timezone Safety", () => {
     const naive = parseDispatchMs("2026-11-28T06:00");
     const withSec = parseDispatchMs("2026-11-28T06:00:00");
     const istExplicit = parseDispatchMs("2026-11-28T06:00:00+05:30");
-    const hhmm = parseDispatchMs("06:00");
+    const hhmmAnchored = parseDispatchMs("06:00", "2026-11-28");
+    const hhmmToday = parseDispatchMs("06:00");
+    const todayIstExplicit = parseDispatchMs(`${getIstDateString()}T06:00:00+05:30`);
     const utcEquivalent = parseDispatchMs("2026-11-28T00:30:00.000Z");
 
     expect(naive).toBe(istExplicit);
     expect(withSec).toBe(istExplicit);
-    expect(hhmm).toBe(istExplicit);
+    expect(hhmmAnchored).toBe(istExplicit);
+    expect(hhmmToday).toBe(todayIstExplicit);
     expect(utcEquivalent).toBe(istExplicit);
+  });
+
+  it("re-anchors sample farmer windows to 2026-12-15 with identical Bhopal/Tomato/500kg savings", () => {
+    const targetMandi: MandiInfo = {
+      id: "sehore",
+      name: "Sehore Mandi",
+      district: "Sehore",
+      state: "Madhya Pradesh",
+      lat: 23.203,
+      lng: 77.0844,
+      agmarknetMarket: "Sehore",
+    };
+    const baseInput = {
+      userCrop: "Tomato",
+      userQuantityKg: 500,
+      userLocation: { lat: 23.2599, lng: 77.4126 },
+      targetMandi,
+      targetMandiDistanceKm: 36.4,
+      userSoloCost: 1149,
+      farmers: farmersData as Farmer[],
+    };
+
+    const nov28 = simulatePooling({ ...baseInput, userDispatchTime: "2026-11-28T06:00" });
+    const dec15 = simulatePooling({ ...baseInput, userDispatchTime: "2026-12-15T06:00" });
+
+    expect(nov28.eligible).toBe(true);
+    expect(nov28.userSoloCost).toBe(1149);
+    expect(nov28.userSavings).toBeGreaterThan(0);
+
+    expect(dec15.eligible).toBe(true);
+    expect(dec15.userSoloCost).toBe(nov28.userSoloCost);
+    expect(dec15.userPooledCost).toBe(nov28.userPooledCost);
+    expect(dec15.userSavings).toBe(nov28.userSavings);
+    expect(dec15.participants.map((p) => p.farmerId)).toEqual(
+      nov28.participants.map((p) => p.farmerId)
+    );
+  });
+
+  it("rejects non-overlapping time-of-day farmer and accepts midnight-crossing window", () => {
+    const customFarmers: Farmer[] = [
+      {
+        id: "f-late",
+        name: "Late Farmer",
+        village: "Sehore",
+        crop: "Tomato",
+        quantityKg: 400,
+        location: { lat: 23.2, lng: 77.1 },
+        dispatchWindowStart: "2026-11-28T14:00",
+        dispatchWindowEnd: "2026-11-28T18:00",
+      },
+      {
+        id: "f-midnight",
+        name: "Night Owl",
+        village: "Sehore",
+        crop: "Tomato",
+        quantityKg: 400,
+        location: { lat: 23.2, lng: 77.1 },
+        dispatchWindowStart: "2026-11-28T22:30",
+        dispatchWindowEnd: "2026-11-29T02:30",
+      },
+    ];
+
+    const targetMandi: MandiInfo = {
+      id: "sehore",
+      name: "Sehore Mandi",
+      district: "Sehore",
+      state: "Madhya Pradesh",
+      lat: 23.203,
+      lng: 77.0844,
+      agmarknetMarket: "Sehore",
+    };
+    const nightRes = simulatePooling({
+      userCrop: "Tomato",
+      userQuantityKg: 500,
+      userLocation: { lat: 23.2599, lng: 77.4126 },
+      userDispatchTime: "2026-12-20T23:00",
+      targetMandi,
+      targetMandiDistanceKm: 36.4,
+      userSoloCost: 1149,
+      farmers: customFarmers,
+    });
+
+    expect(nightRes.participants.some((p) => p.farmerId === "f-midnight")).toBe(true);
+    const rejectedLate = nightRes.rejected.find((r) => r.farmerId === "f-late");
+    expect(rejectedLate).toBeDefined();
+    expect(rejectedLate?.reason).toContain("overlap");
   });
 });
 

@@ -148,6 +148,12 @@ export function FarmerForm({
         </div>
       </div>
 
+      {isDynamicSearch && (
+        <p className="px-1 text-[11px] font-medium text-amber-700 dark:text-amber-300">
+          {t.nonMpPoolingNote}
+        </p>
+      )}
+
       {/* Crop, Weight, Dispatch Calendar & Compare */}
       <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-12">
         <label className="flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] lg:col-span-2">
@@ -275,7 +281,7 @@ export function FarmerForm({
                 >
               <div className="flex items-center justify-between px-1">
                 <span className="text-xs font-bold uppercase tracking-wider text-white/90">
-                  Select Dispatch Date &amp; Time
+                  {t.calTitle}
                 </span>
                 <button
                   type="button"
@@ -298,7 +304,7 @@ export function FarmerForm({
               <div className="glass-surface flex items-center justify-between gap-3 rounded-2xl border !bg-white/92 px-4 py-3 dark:!bg-[#0d160f]/92">
                 <label className="flex items-center gap-2 text-xs font-semibold text-[var(--foreground)]">
                   <Clock className="h-4 w-4 text-[var(--primary)]" />
-                  <span>Dispatch Time</span>
+                  <span>{t.dispatchTime}</span>
                 </label>
                 <div className="flex items-center gap-2">
                   <input
@@ -318,7 +324,7 @@ export function FarmerForm({
                     onClick={() => setCalOpen(false)}
                     className="h-8 cursor-pointer rounded-lg bg-[var(--primary)] px-3 text-xs font-bold text-[var(--primary-foreground)] transition hover:opacity-90"
                   >
-                    Done
+                    {t.calDone}
                   </button>
                 </div>
               </div>

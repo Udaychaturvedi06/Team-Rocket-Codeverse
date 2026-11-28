@@ -189,8 +189,7 @@ export function PoolingPanel({ pooling, lang = "en" }: PoolingPanelProps) {
                 transition={{ duration: 0.16 }}
                 className="rounded-xl border border-dashed border-[var(--border)] px-3 py-3 text-xs text-[var(--muted-foreground)]"
               >
-                {pooling.rejected.length} nearby farmers excluded due to crop compatibility,
-                dispatch window, or detour limit (&gt;18 km). Click above to inspect reasons.
+                {pooling.rejected.length} {t.rejectedHint}
               </motion.p>
             )}
           </AnimatePresence>

@@ -3,13 +3,16 @@
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion } from "framer-motion";
+import { UI_TEXT, type Lang } from "@/lib/i18n";
 import { Info, X } from "lucide-react";
 
 interface AssumptionsModalProps {
   assumptions: string[];
+  lang?: Lang;
 }
 
-export function AssumptionsModal({ assumptions }: AssumptionsModalProps) {
+export function AssumptionsModal({ assumptions, lang = "en" }: AssumptionsModalProps) {
+  const t = UI_TEXT[lang];
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -31,13 +34,13 @@ export function AssumptionsModal({ assumptions }: AssumptionsModalProps) {
       <button
         type="button"
         onClick={() => setOpen(true)}
-        aria-label="Modelled Assumptions"
-        className="group inline-flex h-10 cursor-pointer items-center gap-2 rounded-full bg-[#e7efe2] p-[4px] pr-3.5 text-xs font-semibold text-[#142216] shadow-[4px_4px_10px_#c4d1bd,-4px_-4px_10px_#ffffff] transition-all duration-200 hover:scale-[1.02] active:scale-[0.97] active:shadow-[inset_2px_2px_5px_#c4d1bd,inset_-2px_-2px_5px_#ffffff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] dark:bg-[#132017] dark:text-[#eef5ee] dark:shadow-[4px_4px_10px_#070d09,-4px_-4px_10px_#1f3325] dark:active:shadow-[inset_2px_2px_5px_#070d09,inset_-2px_-2px_5px_#1f3325] sm:h-11 sm:pr-4"
+        aria-label={t.assumptions}
+        className="group inline-flex h-9 cursor-pointer items-center gap-2 rounded-full bg-[#e7efe2] p-[3px] text-xs font-semibold text-[#142216] shadow-[4px_4px_10px_#c4d1bd,-4px_-4px_10px_#ffffff] transition-all duration-200 hover:scale-[1.02] active:scale-[0.97] active:shadow-[inset_2px_2px_5px_#c4d1bd,inset_-2px_-2px_5px_#ffffff] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] dark:bg-[#132017] dark:text-[#eef5ee] dark:shadow-[4px_4px_10px_#070d09,-4px_-4px_10px_#1f3325] dark:active:shadow-[inset_2px_2px_5px_#070d09,inset_-2px_-2px_5px_#1f3325] sm:h-11 sm:p-[4px] sm:pr-4"
       >
-        <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e7efe2] text-[var(--primary)] shadow-[3px_3px_7px_#c4d1bd,-3px_-3px_7px_#ffffff] transition-transform duration-200 group-hover:scale-105 dark:bg-[#132017] dark:shadow-[3px_3px_7px_#070d09,-3px_-3px_7px_#1f3325] sm:h-[34px] sm:w-[34px]">
+        <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-full bg-[#e7efe2] text-[var(--primary)] shadow-[3px_3px_7px_#c4d1bd,-3px_-3px_7px_#ffffff] transition-transform duration-200 group-hover:scale-105 dark:bg-[#132017] dark:shadow-[3px_3px_7px_#070d09,-3px_-3px_7px_#1f3325] sm:h-[34px] sm:w-[34px]">
           <Info className="h-4 w-4" />
         </span>
-        <span>Assumptions</span>
+        <span className="hidden whitespace-nowrap sm:inline">{t.assumptions}</span>
       </button>
 
       {mounted &&
@@ -66,7 +69,7 @@ export function AssumptionsModal({ assumptions }: AssumptionsModalProps) {
                   <div className="flex items-center justify-between border-b border-[var(--border)] pb-3.5">
                     <h3 className="flex items-center gap-2 text-base font-bold text-[var(--foreground)]">
                       <Info className="h-4 w-4 text-[var(--primary)]" />
-                      Modelled Assumptions &amp; Citations
+                      {t.assumptionsTitle}
                     </h3>
                     <button
                       type="button"

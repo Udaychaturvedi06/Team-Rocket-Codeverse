@@ -816,16 +816,33 @@ export function SabziMandiCrowdHero({
           {t.heroPill}
         </span>
 
-        <h1>
-          <span className="ph p1">
-            <span className="w">Sell</span> <span className="w">where</span>
-          </span>{" "}
-          <span className="ph p2">
-            <em>
-              <span className="w">net</span> <span className="w">earnings</span>
-            </em>
-          </span>{" "}
-          <span className="w">survive.</span>
+        <h1 className={lang === "hi" ? "!leading-[1.16]" : ""}>
+          {lang === "hi" ? (
+            <>
+              <span className="ph p1">
+                <span className="w">बेचें</span> <span className="w">वहाँ</span>
+              </span>{" "}
+              <span className="ph p2">
+                <em>
+                  <span className="w">जहाँ</span> <span className="w">शुद्ध</span>{" "}
+                  <span className="w">कमाई</span>
+                </em>
+              </span>{" "}
+              <span className="w">बचे।</span>
+            </>
+          ) : (
+            <>
+              <span className="ph p1">
+                <span className="w">Sell</span> <span className="w">where</span>
+              </span>{" "}
+              <span className="ph p2">
+                <em>
+                  <span className="w">net</span> <span className="w">earnings</span>
+                </em>
+              </span>{" "}
+              <span className="w">survive.</span>
+            </>
+          )}
         </h1>
 
         <p className="lead">
@@ -859,7 +876,7 @@ export function SabziMandiCrowdHero({
             <span className="relative flex h-8 w-8 items-center justify-center rounded-xl border border-amber-300/40 bg-amber-400/20 text-amber-200 shadow-inner transition-transform duration-300 group-hover:rotate-[-8deg] group-hover:scale-105">
               <Sprout className="h-4 w-4" />
             </span>
-            <span className="relative tracking-tight">Launch Mandi Simulator</span>
+            <span className="relative tracking-tight">{t.heroCtaPrimary}</span>
             <ArrowDown className="relative h-4 w-4 text-amber-200 transition-transform duration-300 group-hover:translate-y-0.5" />
           </a>
 
@@ -869,7 +886,7 @@ export function SabziMandiCrowdHero({
             className="inline-flex h-12 cursor-pointer items-center gap-2 rounded-xl border border-[var(--border)] bg-[var(--card)]/85 px-5 text-sm font-semibold text-[var(--foreground)] backdrop-blur-sm transition hover:border-amber-500/60 hover:text-amber-500 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ring)]"
           >
             <Flame className="h-4 w-4 text-amber-500" />
-            +5°C Heatwave Stress Test
+            {t.heroCtaHeat}
           </button>
         </div>
       </div>

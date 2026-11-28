@@ -21,7 +21,7 @@ export function AgriTwinLogo({ loading = false }: AgriTwinLogoProps) {
     >
       <svg
         viewBox="0 0 202 68"
-        className="h-12 w-auto overflow-visible sm:h-14"
+        className="h-9 w-auto overflow-visible sm:h-14"
         role="img"
         aria-label="AgriTwin"
       >
