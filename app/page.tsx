@@ -7,7 +7,7 @@ import type { CompareRequest, CompareResponse } from "@/lib/types";
 import { DEFAULT_DEMO_ORIGINS } from "@/lib/config";
 import { SabziMandiCrowdHero } from "@/components/ui/sabzi-mandi-crowd-hero";
 import { ScrollStory } from "@/components/ScrollStory";
-import { UI_TEXT, type Lang } from "@/lib/i18n";
+import { type Lang } from "@/lib/i18n";
 import { FarmerForm } from "@/components/FarmerForm";
 import { MandiCard } from "@/components/MandiCard";
 import { WinnerCard } from "@/components/WinnerCard";
@@ -44,7 +44,6 @@ export default function HomePage() {
   });
 
   const [lang, setLang] = useState<Lang>("en");
-  const t = UI_TEXT[lang];
   const [data, setData] = useState<CompareResponse | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -126,6 +125,20 @@ export default function HomePage() {
           </nav>
 
           <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setLang((prev) => (prev === "en" ? "hi" : "en"))}
+              aria-label="Toggle language"
+              className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-xs font-bold text-[var(--foreground)] shadow-xs transition hover:bg-[var(--secondary)]"
+            >
+              <span className={lang === "en" ? "text-[var(--primary)]" : "opacity-60"}>
+                EN
+              </span>
+              <span className="opacity-40">|</span>
+              <span className={lang === "hi" ? "text-[var(--primary)]" : "opacity-60"}>
+                हिंदी
+              </span>
+            </button>
             {data && <AssumptionsModal assumptions={data.assumptions} />}
             <ThemeToggle />
           </div>
@@ -163,8 +176,9 @@ export default function HomePage() {
           <FarmerForm
             value={request}
             onChange={setRequest}
-            onSubmit={() => void runCompare(request)}
+            onSubmit={(override) => void runCompare(override ?? request)}
             loading={loading}
+            lang={lang}
           />
 
           {error && (
@@ -177,15 +191,34 @@ export default function HomePage() {
             <>
               <div className="grid gap-5 lg:grid-cols-12">
                 <div className="lg:col-span-7">
-                  <WinnerCard winner={data.winner} />
+                  <WinnerCard
+                    winner={data.winner}
+                    lang={lang}
+                    crop={request.crop}
+                    quantityKg={request.quantityKg}
+                    bestNetEarnings={data.results[0]?.netEarnings ?? 0}
+                    poolingSavings={data.pooling.userSavings}
+                  />
                 </div>
                 <div className="lg:col-span-5">
                   <WhatIfSlider
                     tempOffsetC={request.tempOffsetC ?? 0}
                     onChange={handleTempOffsetChange}
+                    lang={lang}
                   />
                 </div>
               </div>
+
+              {data.results[0] && (
+                <SpoilageCurveChart
+                  crop={request.crop}
+                  baseTempC={Number(
+                    (data.results[0].tempC - (request.tempOffsetC ?? 0)).toFixed(1)
+                  )}
+                  winnerMandiName={data.winner.mandiName}
+                  winnerTravelHours={data.results[0].travelHours}
+                />
+              )}
 
               <div className="grid gap-5 md:grid-cols-2">
                 {data.results.map((mandi) => (
@@ -204,114 +237,18 @@ export default function HomePage() {
 
               <div id="map" className="scroll-mt-20">
                 <MandiMap
-                  origin={request.location}
+                  origin={data.meta.resolvedOrigin ?? request.location}
                   mandis={data.results}
                   winnerMandiName={data.winner.mandiName}
                 />
               </div>
 
               <div id="pooling" className="scroll-mt-20">
-                <PoolingPanel pooling={data.pooling} />
+                <PoolingPanel pooling={data.pooling} lang={lang} />
               </div>
             </>
           )}
         </div>
-            </h1>
-            <p className="text-xs text-[var(--muted-foreground)]">
-              {t.subtitle}
-            </p>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setLang((prev) => (prev === "en" ? "hi" : "en"))}
-            aria-label="Toggle language"
-            className="inline-flex h-9 items-center gap-1 rounded-lg border border-[var(--border)] bg-[var(--card)] px-3 text-xs font-bold text-[var(--foreground)] shadow-xs transition hover:bg-[var(--secondary)]"
-          >
-            <span className={lang === "en" ? "text-[var(--primary)]" : "opacity-60"}>
-              EN
-            </span>
-            <span className="opacity-40">|</span>
-            <span className={lang === "hi" ? "text-[var(--primary)]" : "opacity-60"}>
-              हिंदी
-            </span>
-          </button>
-          {data && <AssumptionsModal assumptions={data.assumptions} />}
-          <ThemeToggle />
-        </div>
-      </header>
-
-      <div className="space-y-5">
-        <FarmerForm
-          value={request}
-          onChange={setRequest}
-          onSubmit={(override) => void runCompare(override ?? request)}
-          loading={loading}
-          lang={lang}
-        />
-
-        {error && (
-          <div className="rounded-xl border border-red-400 bg-red-500/10 p-3 text-sm text-red-600 dark:text-red-300">
-            {error}
-          </div>
-        )}
-
-        {data && (
-          <>
-            <WinnerCard
-              winner={data.winner}
-              lang={lang}
-              crop={request.crop}
-              quantityKg={request.quantityKg}
-              bestNetEarnings={data.results[0]?.netEarnings ?? 0}
-              poolingSavings={data.pooling.userSavings}
-            />
-
-            <WhatIfSlider
-              tempOffsetC={request.tempOffsetC ?? 0}
-              onChange={handleTempOffsetChange}
-              lang={lang}
-            />
-
-            {data.results[0] && (
-              <SpoilageCurveChart
-                crop={request.crop}
-                baseTempC={Number(
-                  (data.results[0].tempC - (request.tempOffsetC ?? 0)).toFixed(1)
-                )}
-                winnerMandiName={data.winner.mandiName}
-                winnerTravelHours={data.results[0].travelHours}
-              />
-            )}
-
-            <div className="grid gap-4 md:grid-cols-2">
-              {data.results.map((mandi) => (
-                <motion.div
-                  key={mandi.mandiId}
-                  layout
-                  transition={{ type: "spring", stiffness: 260, damping: 24 }}
-                >
-                  <MandiCard
-                    mandi={mandi}
-                    isWinner={mandi.mandiName === data.winner.mandiName}
-                    meta={data.meta}
-                  />
-                </motion.div>
-              ))}
-            </div>
-
-            <MandiMap
-              origin={data.meta.resolvedOrigin ?? request.location}
-              mandis={data.results}
-              winnerMandiName={data.winner.mandiName}
-            />
-
-            <PoolingPanel pooling={data.pooling} lang={lang} />
-          </>
-        )}
-      </div>
 
       </main>
 
