@@ -16,7 +16,10 @@ export const CROP_LABELS: Record<string, { en: string; hi: string }> = {
 export const UI_TEXT = {
   en: {
     navAbout: "About",
-    subtitle: "Spoilage-Aware Mandi Intelligence · Madhya Pradesh",
+    heroPill: "PAN-INDIA MANDI INTELLIGENCE",
+    heroLead:
+      "AgriTwin tracks live mandi prices, models Q10 heat spoilage along every highway, and pools nearby farmers into shared trucks across India.",
+    subtitle: "Spoilage-Aware Mandi Intelligence · Pan-India",
     formTitle: "Harvest & Dispatch Details",
     quickLoad: "Quick load:",
     searchPlaceholder:
@@ -49,7 +52,10 @@ export const UI_TEXT = {
   },
   hi: {
     navAbout: "हमारे बारे में",
-    subtitle: "खराबी-सचेत मंडी सलाह · मध्य प्रदेश",
+    heroPill: "अखिल भारतीय मंडी इंटेलिजेंस",
+    heroLead:
+      "AgriTwin लाइव मंडी भाव ट्रैक करता है, हर हाईवे पर गर्मी से होने वाली खराबी की गणना करता है, और पूरे भारत में पास के किसानों को साझा ट्रकों में जोड़ता है।",
+    subtitle: "खराबी-सचेत मंडी सलाह · अखिल भारतीय",
     formTitle: "फसल और भेजने का विवरण",
     quickLoad: "तुरंत चुनें:",
     searchPlaceholder:

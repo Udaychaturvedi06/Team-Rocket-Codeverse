@@ -175,6 +175,7 @@ export default function HomePage() {
         onQuickHeatwave={handleQuickHeatwave}
         winnerName={data?.winner.mandiName}
         extraVsNearest={data?.winner.extraVsNearest}
+        lang={lang}
       />
 
       <ScrollStory lang={lang} />
