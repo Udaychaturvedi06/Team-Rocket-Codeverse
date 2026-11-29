@@ -148,12 +148,6 @@ export function FarmerForm({
         </div>
       </div>
 
-      {isDynamicSearch && (
-        <p className="px-1 text-[11px] font-medium text-amber-700 dark:text-amber-300">
-          {t.nonMpPoolingNote}
-        </p>
-      )}
-
       {/* Crop, Weight, Dispatch Calendar & Compare */}
       <div className="grid items-end gap-3 sm:grid-cols-2 lg:grid-cols-12">
         <label className="flex flex-col gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)] lg:col-span-2">
