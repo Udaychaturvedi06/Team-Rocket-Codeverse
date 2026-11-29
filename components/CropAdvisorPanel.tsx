@@ -362,7 +362,7 @@ export function CropAdvisorPanel({ lang = "en" }: CropAdvisorPanelProps) {
                   </div>
 
                   {/* LOW / AVG / HIGH Scenario Grid */}
-                  <div className="glass-inset mt-4 grid grid-cols-3 gap-2 rounded-xl p-3 text-xs">
+                  <div className="glass-inset mt-4 grid grid-cols-3 gap-2 rounded-xl p-2.5 text-[11px] sm:p-3 sm:text-xs">
                     <div>
                       <p className="text-[11px] text-[var(--muted-foreground)]">
                         LOW (₹{low.pricePerKg}/kg)

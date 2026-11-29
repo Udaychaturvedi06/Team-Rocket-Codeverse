@@ -713,7 +713,7 @@ const CSS =
   ".rwf-bar b{font-weight:600;color:var(--foreground)}" +
   ".rwf-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}" +
   ".rwf-sr:focus-visible{position:absolute;z-index:2;left:clamp(12px,1.25cqw,24px);bottom:clamp(8px,0.8cqw,14px);width:auto;height:auto;margin:0;clip:auto;overflow:visible;padding:6px 12px;border-radius:999px;background:var(--foreground);color:var(--background);font:inherit;font-size:13px;outline:2px solid var(--primary);outline-offset:2px}" +
-  "@container (max-width:760px){.rwf-top{grid-template-columns:1fr 1fr;column-gap:16px}.rwf-intro{grid-column:1/-1}.rwf-contact{grid-column:1/-1}}" +
+  "@container (max-width:760px){.rwf-top{grid-template-columns:1fr 1fr;column-gap:16px;padding-bottom:clamp(130px,32vw,185px)}.rwf-intro{grid-column:1/-1}.rwf-contact{grid-column:1/-1}}" +
   "@container (max-width:460px){.rwf-bar{flex-wrap:wrap;justify-content:flex-start;row-gap:2px}}"
 
 const STORE = "rally-wordmark-footer:best"
@@ -790,13 +790,15 @@ export default function RallyWordmarkFooter({
       dpr = Math.min(2, window.devicePixelRatio || 1)
       canvas.width = Math.max(1, Math.round(W * dpr))
       canvas.height = Math.max(1, Math.round(H * dpr))
-      const topBottom = topRef.current ? topRef.current.getBoundingClientRect().bottom - r.top : 0
+      const topEl = topRef.current
+      const topPadBottom = topEl ? parseFloat(getComputedStyle(topEl).paddingBottom) || 0 : 0
+      const contentBottom = topEl ? topEl.getBoundingClientRect().bottom - r.top - topPadBottom : 0
       const barH = barRef.current ? barRef.current.getBoundingClientRect().height : 0
       const inkW = extent.maxX - extent.minX
       const inkH = extent.maxY - extent.minY
       const bottom = Math.max(barH + 10, 20)
-      const room = Math.max(180, H - topBottom - bottom - 8)
-      const s = Math.max(0.05, Math.min((W * 0.9) / inkW, room / inkH))
+      const room = Math.max(88, H - contentBottom - bottom - 12)
+      const s = Math.max(0.05, Math.min((W * 0.88) / inkW, room / inkH))
       const ox = (W - inkW * s) / 2 - extent.minX * s
       const oy = H - bottom - extent.maxY * s
       viewRef.current = { s, ox, oy }

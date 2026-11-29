@@ -120,7 +120,7 @@ export function MandiCard({ mandi, isWinner, lang = "en" }: MandiCardProps) {
       </div>
 
       {/* Key Metrics Strip */}
-      <div className="glass-inset mt-4 grid grid-cols-3 gap-2 rounded-xl p-3 text-xs">
+      <div className="glass-inset mt-4 grid grid-cols-3 gap-2 rounded-xl p-2.5 text-[11px] sm:p-3 sm:text-xs">
         <div>
           <span className="flex items-center gap-1 text-[var(--muted-foreground)]">
             <TrendingUp className="h-3.5 w-3.5 text-emerald-500" /> {t.listedLabel}
