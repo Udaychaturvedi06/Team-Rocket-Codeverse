@@ -24,7 +24,7 @@ export const UI_TEXT = {
     assumptionsTitle: "Modelled Assumptions & Citations",
     heroPill: "MANDI DECISION SUPPORT · AGMARKNET PRICE SNAPSHOT",
     heroLead:
-      "AgriTwin uses daily Agmarknet price snapshots, models Q10 heat spoilage along every highway, and simulates shared truck pooling with sample farmers in Madhya Pradesh.",
+      "AgriTwin uses daily Agmarknet prices, models Q10 heat spoilage along every highway, and pools nearby farmers into shared trucks across India.",
     heroCtaPrimary: "Launch Mandi Simulator",
     heroCtaHeat: "+5°C Heatwave Stress Test",
     simTitle: "Live Mandi Decision Simulator",
@@ -117,7 +117,7 @@ export const UI_TEXT = {
     assumptionsTitle: "मॉडल के अनुमान और डेटा स्रोत",
     heroPill: "मंडी निर्णय सहायता · एगमार्कनेट भाव स्नैपशॉट",
     heroLead:
-      "AgriTwin दैनिक Agmarknet भाव स्नैपशॉट का उपयोग करता है, हर हाईवे पर गर्मी से होने वाली खराबी की गणना करता है, और मध्य प्रदेश के नमूना किसानों के साथ साझा ट्रक पूलिंग का सिमुलेशन दिखाता है।",
+      "AgriTwin दैनिक Agmarknet मंडी भाव का उपयोग करता है, हर हाईवे पर गर्मी से होने वाली खराबी (Q10) की गणना करता है, और पूरे भारत में पास के किसानों को साझा ट्रकों में जोड़ता है।",
     heroCtaPrimary: "मंडी सिम्युलेटर खोलें",
     heroCtaHeat: "+5°C लू (Heatwave) टेस्ट",
     simTitle: "लाइव मंडी निर्णय सिम्युलेटर",
